@@ -132,11 +132,10 @@ pub(super) fn verify_decoded(
     budget: &mut VerificationBudget,
 ) -> Result<VerifiedClaims, VerificationError> {
     use VerificationError as E;
-    let claims = &decoded.claims;
     if host.mechanism != PortableMechanism::Ed25519 {
         return Err(E::Context(ContextError::MechanismMismatch));
     }
-    let caller = context::check(claims, host).map_err(E::Context)?;
+    let caller = context::check(&decoded, host).map_err(E::Context)?;
     if key.binding != host.key_binding_id {
         return Err(E::Context(ContextError::KeyMismatch));
     }
@@ -154,7 +153,7 @@ pub(super) fn verify_decoded(
         .verify_strict(&fingerprint, &signature)
         .map_err(|_| E::InvalidSignature)?;
     Ok(VerifiedClaims::from_verification(
-        decoded.claims,
+        decoded.into_claims(),
         fingerprint,
         caller,
         host,

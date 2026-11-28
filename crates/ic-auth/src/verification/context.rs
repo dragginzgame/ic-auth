@@ -1,12 +1,7 @@
 //! Shared fresh-claim policy, independent of proof cryptography and storage.
 
-use crate::{
-    browser_identity::browser_principal,
-    claims::{ClaimsError, validate_grants},
-};
-use ic_auth_protocol_types::{
-    AudienceId, DelegatedRoleGrant, PortableClaims, PortableMechanism, Principal,
-};
+use crate::claims::{ClaimsError, validate_grants};
+use ic_auth_protocol_types::{AudienceId, DelegatedRoleGrant, PortableMechanism, Principal};
 use std::{error::Error, fmt};
 
 ///
@@ -136,10 +131,11 @@ impl Error for ContextError {}
 // Claims have already passed the canonical decoder. No mutable prepared value
 // or public "context checked" token is needed between decode and verification.
 pub(crate) fn check(
-    claims: &PortableClaims,
+    decoded: &super::DecodedClaims<'_>,
     host: &VerificationContext<'_>,
 ) -> Result<Principal, ContextError> {
     use ContextError as E;
+    let claims = decoded.claims();
     if host.max_login_ttl_ns == 0
         || host.max_login_ttl_ns > 90 * 86_400_000_000_000
         || host.max_proof_ttl_ns == 0
@@ -162,7 +158,7 @@ pub(crate) fn check(
     if claims.key_binding_id != host.key_binding_id {
         return Err(E::KeyMismatch);
     }
-    let caller = browser_principal(&claims.browser_public_key);
+    let caller = decoded.caller();
     if caller != host.caller {
         return Err(E::CallerMismatch);
     }

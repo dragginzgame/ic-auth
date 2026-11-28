@@ -805,18 +805,15 @@ impl MemoryIssuer {
         browser: Principal,
         account: Principal,
         identity: Identity,
-    ) -> Result<&Login, IssuerError> {
-        let login = self
-            .accounts
-            .get(&account)
-            .and_then(|a| a.logins.get(&identity))
-            .ok_or(IssuerError::Denied)?;
+    ) -> Result<(&Account, &Login), IssuerError> {
+        let owner = self.accounts.get(&account).ok_or(IssuerError::Denied)?;
+        let login = owner.logins.get(&identity).ok_or(IssuerError::Denied)?;
         if browser == Principal::anonymous()
             || browser != crate::browser_identity::browser_principal(&login.browser)
         {
             return Err(IssuerError::Denied);
         }
-        Ok(login)
+        Ok((owner, login))
     }
 
     /// Fence all old callbacks/new operation IDs without clearing logins, results

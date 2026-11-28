@@ -171,8 +171,8 @@ pub(super) fn verify_decoded(
 ) -> Result<VerifiedClaims, CertifiedError> {
     use CertifiedError as E;
     let context = &host.claims;
-    let claims = &decoded.claims;
-    let caller = context::check(claims, context).map_err(E::Context)?;
+    let claims = decoded.claims();
+    let caller = context::check(&decoded, context).map_err(E::Context)?;
     let certificate = proof.delegation.certificate;
     let delegation = &certificate.delegation;
     let binding = certificate_hash(certificate).map_err(E::DelegationEncoding)?;
@@ -218,7 +218,7 @@ pub(super) fn verify_decoded(
     )
     .map_err(E::Issuer)?;
     Ok(VerifiedClaims::from_verification(
-        decoded.claims,
+        decoded.into_claims(),
         fingerprint,
         caller,
         context,

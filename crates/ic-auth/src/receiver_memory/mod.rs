@@ -542,8 +542,8 @@ impl MemoryReceiver {
         self.enrolled(&mut authority)?;
         let checked = policy::CheckedAuthority::new(&authority, self.config.audience)?;
         let decoded = DecodedClaims::new(&credential.claims).map_err(MemoryError::Claims)?;
-        let claims = &decoded.claims;
-        if verification::browser_principal(&claims.browser_public_key) != authority.caller {
+        let claims = decoded.claims();
+        if decoded.caller() != authority.caller {
             return Err(MemoryError::Context(ContextError::CallerMismatch));
         }
         self.observe(authority.now_ns)?;
@@ -565,7 +565,7 @@ impl MemoryReceiver {
                 exact_retry: true,
             });
         }
-        verification::check_context(claims, host.verifier.context())
+        verification::check_context(&decoded, host.verifier.context())
             .map_err(MemoryError::Context)?;
         let expires_at_ns = request
             .evaluate_grants(&claims.grants, host.role, authority.now_ns, host.ttl)

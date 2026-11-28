@@ -92,11 +92,10 @@ impl MemoryIssuer {
             return Err(IssuerError::Invalid);
         }
         let identity = (input.login_epoch, input.login_id);
-        let login = self.browser_login(browser, input.account, identity)?;
+        let (owner, login) = self.browser_login(browser, input.account, identity)?;
         if input.grants != login.grants {
             return Err(IssuerError::Denied);
         }
-        let owner = &self.accounts[&input.account];
         let retained = owner
             .renewals
             .get(&(identity, input.sequence))
