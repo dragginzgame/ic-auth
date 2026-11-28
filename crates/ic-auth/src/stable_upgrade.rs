@@ -92,18 +92,7 @@ pub(crate) mod record {
     };
     use serde::{Serialize, de::DeserializeOwned};
 
-    /// Encode a record with its Serde core and an empty extension block.
-    pub(crate) fn encode<T: Serialize + ?Sized>(
-        value: &T,
-        encoding: Encoding,
-        limits: Limits,
-    ) -> Result<Vec<u8>, Error> {
-        let mut out = Vec::new();
-        evolution::encode_projected_into(&mut out, encoding, limits, |_| {
-            Ok(Projected::empty(value))
-        })?;
-        Ok(out)
-    }
+    pub(crate) use ic_wire::evolution::encode_closed_core as encode;
 
     /// Decode a closed record and refuse unexpected extension fields.
     pub(crate) fn decode<T: DeserializeOwned>(

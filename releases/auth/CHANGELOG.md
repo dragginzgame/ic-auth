@@ -2,6 +2,10 @@
 
 The `auth` group covers `ic-auth`. Its separate ledger follows [0.48.7](../history.md#0487---2026-11-19).
 
+## [0.54.4] - 2026-11-28
+
+- Use IC Wire 0.34.0 and its shared encoder for closed checkpoint chunks and renewal identities.
+
 ## [0.54.3] - 2026-11-28
 
 - Speed up matching scope lists, reuse canonically validated grants during admission, and move verified extension bytes into the session receipt.
