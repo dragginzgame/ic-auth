@@ -568,7 +568,7 @@ impl MemoryReceiver {
         verification::check_context(&decoded, host.verifier.context())
             .map_err(MemoryError::Context)?;
         let expires_at_ns = request
-            .evaluate_grants(&claims.grants, host.role, authority.now_ns, host.ttl)
+            .evaluate_canonical_grants(&claims.grants, host.role, authority.now_ns, host.ttl)
             .map_err(MemoryError::Request)?
             .min(claims.login_deadline_ns)
             .min(authority.expires_at_ns);
@@ -650,10 +650,15 @@ impl MemoryReceiver {
         let reclaim_at = horizon.max(until_ns);
         // The private verifier consumes this exact canonical decode. All ordinary
         // failures precede publication; attempted crypto charges remain in budget.
-        verification::verify_decoded(decoded, &credential.proof, host.verifier, &mut self.budget)
-            .map_err(MemoryError::Proof)?;
+        let verified = verification::verify_decoded(
+            decoded,
+            &credential.proof,
+            host.verifier,
+            &mut self.budget,
+        )
+        .map_err(MemoryError::Proof)?;
         let receipt = SessionReceipt {
-            ext: session.ext.clone(),
+            ext: verified.into_extension(),
             caller: authority.caller,
             issuer: binding.issuer,
             subject: binding.subject,

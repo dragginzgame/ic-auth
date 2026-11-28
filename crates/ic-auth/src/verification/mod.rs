@@ -98,8 +98,13 @@ impl VerifiedClaims {
         policy: SessionTtlPolicy,
     ) -> Result<u64, SessionRequestError> {
         request
-            .evaluate_grants(&self.claims.grants, role, self.verified_at_ns, policy)
+            .evaluate_canonical_grants(&self.claims.grants, role, self.verified_at_ns, policy)
             .map(|requested| requested.min(self.lease_ceiling_ns))
+    }
+
+    #[cfg(feature = "receiver-stable")]
+    pub(crate) fn into_extension(self) -> Option<Vec<u8>> {
+        self.claims.ext
     }
 
     /// Borrow authenticated claims; current session authority remains separate.

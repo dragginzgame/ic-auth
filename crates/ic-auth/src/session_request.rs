@@ -216,6 +216,17 @@ impl SessionRequest {
         policy: SessionTtlPolicy,
     ) -> Result<u64, SessionRequestError> {
         validate_grants(grants).map_err(SessionRequestError::Grants)?;
+        self.evaluate_canonical_grants(grants, role, now_ns, policy)
+    }
+
+    // Callers supply grants admitted by validate_grants or the canonical claims decoder.
+    pub(crate) fn evaluate_canonical_grants(
+        &self,
+        grants: &[DelegatedRoleGrant],
+        role: &AuthRole,
+        now_ns: u64,
+        policy: SessionTtlPolicy,
+    ) -> Result<u64, SessionRequestError> {
         let selected = crate::grant_policy::for_role(grants, role)
             .ok_or(SessionRequestError::ScopeRejected)?;
         if !crate::grant_policy::scopes_subset(&self.scopes, &selected.scopes) {

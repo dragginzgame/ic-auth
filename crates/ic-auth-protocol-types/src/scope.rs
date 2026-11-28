@@ -86,24 +86,21 @@ impl ScopeLabel {
                 max: MAX_BYTES,
             });
         }
-        let mut offset = 0;
-        for segment in text.split(':') {
-            let mut bytes = segment.bytes();
-            let first = bytes.next().ok_or(ScopeLabelError::EmptySegment)?;
-            if !first.is_ascii_lowercase() && !first.is_ascii_digit() {
-                return Err(ScopeLabelError::InvalidSegmentStart { offset });
-            }
-            for (index, byte) in bytes.enumerate() {
-                if !byte.is_ascii_lowercase()
-                    && !byte.is_ascii_digit()
-                    && !matches!(byte, b'_' | b'-')
-                {
-                    return Err(ScopeLabelError::InvalidByte {
-                        offset: offset + index + 1,
-                    });
+        let mut at_segment_start = true;
+        for (offset, byte) in text.bytes().enumerate() {
+            match byte {
+                b'a'..=b'z' | b'0'..=b'9' => at_segment_start = false,
+                b':' if at_segment_start => return Err(ScopeLabelError::EmptySegment),
+                b':' => at_segment_start = true,
+                _ if at_segment_start => {
+                    return Err(ScopeLabelError::InvalidSegmentStart { offset });
                 }
+                b'_' | b'-' => {}
+                _ => return Err(ScopeLabelError::InvalidByte { offset }),
             }
-            offset += segment.len() + 1;
+        }
+        if at_segment_start {
+            return Err(ScopeLabelError::EmptySegment);
         }
         Ok(())
     }
