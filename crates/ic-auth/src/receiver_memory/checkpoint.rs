@@ -4,7 +4,7 @@ use super::{
     Account, AccountIndex, BTreeMap, BTreeSet, CallerRecord, Lifecycle, MemoryConfig,
     MemoryReceiver, Principal, Replay, VerificationBudget, WorkBucket, enrollment, policy,
 };
-use crate::stable_upgrade::{Checkpoint, DIGEST_BYTES, UpgradeError};
+use crate::stable_upgrade::{Checkpoint, DIGEST_BYTES, UpgradeError, hash_part};
 use ic_storage::{DefaultMemoryImpl, Memory, RuntimeMemory};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -328,11 +328,11 @@ impl<M: Memory> AsRef<MemoryReceiver> for StableReceiver<M> {
 
 fn hash_extension(digest: &mut Sha256, facts: &super::SessionFacts<'_>) {
     if let Some(ext) = facts.ext {
-        digest.update([facts.caller.as_slice().len() as u8]);
-        digest.update(facts.caller.as_slice());
-        digest.update(facts.fingerprint);
-        digest.update((ext.len() as u32).to_le_bytes());
-        digest.update(ext);
+        hash_part(digest, &[facts.caller.as_slice().len() as u8]);
+        hash_part(digest, facts.caller.as_slice());
+        hash_part(digest, &facts.fingerprint);
+        hash_part(digest, &(ext.len() as u32).to_le_bytes());
+        hash_part(digest, ext);
     }
 }
 

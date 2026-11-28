@@ -14,6 +14,12 @@ use serde::de::DeserializeOwned;
 use sha2::{Digest, Sha256};
 use std::{borrow::Cow, error::Error, fmt};
 
+// Use one Wasm function for slices and fixed-width checkpoint fields alike.
+#[inline(never)]
+pub(crate) fn hash_part(hash: &mut Sha256, bytes: &[u8]) {
+    hash.update(bytes);
+}
+
 pub(crate) const DIGEST_BYTES: usize = 32;
 
 pub(crate) const ISSUER_MAX_PAYLOAD: usize = 8 * 1024 * 1024;
@@ -211,11 +217,7 @@ impl<M: Memory, const MAX_PAYLOAD: usize> Checkpoint<M, MAX_PAYLOAD> {
         let successor = canister_version
             .checked_add(1)
             .ok_or(UpgradeError::Lifecycle)?;
-        let digest = Sha256::new()
-            .chain_update(domain)
-            .chain_update(successor.to_le_bytes())
-            .chain_update(&image[DIGEST_BYTES..])
-            .finalize();
+        let digest = checkpoint_digest(domain, successor, &image[DIGEST_BYTES..]);
         image[..DIGEST_BYTES].copy_from_slice(&digest);
         self.0.set(Image(image));
 
@@ -234,12 +236,7 @@ impl<M: Memory, const MAX_PAYLOAD: usize> Checkpoint<M, MAX_PAYLOAD> {
             .split_first_chunk::<DIGEST_BYTES>()
             .ok_or(UpgradeError::InvalidCheckpoint)?;
 
-        let digest: [u8; 32] = Sha256::new()
-            .chain_update(domain)
-            .chain_update(canister_version.to_le_bytes())
-            .chain_update(payload)
-            .finalize()
-            .into();
+        let digest = checkpoint_digest(domain, canister_version, payload);
         if digest != *expected {
             return Err(UpgradeError::InvalidCheckpoint);
         }
@@ -259,6 +256,16 @@ impl<M: Memory, const MAX_PAYLOAD: usize> Checkpoint<M, MAX_PAYLOAD> {
     pub(crate) fn consume(&mut self) {
         self.0.set(Image(Vec::new()));
     }
+}
+
+#[inline(never)]
+fn checkpoint_digest(domain: &[u8], version: u64, payload: &[u8]) -> [u8; 32] {
+    Sha256::new()
+        .chain_update(domain)
+        .chain_update(version.to_le_bytes())
+        .chain_update(payload)
+        .finalize()
+        .into()
 }
 
 #[cfg(test)]

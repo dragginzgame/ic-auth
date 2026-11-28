@@ -5,7 +5,7 @@ use super::{
     IssuerPolicy, IssuerSigning, IssuerTicket, IssuerUsage, MemoryIssuer, Phase, Principal,
     WorkBucket, expiry,
 };
-use crate::stable_upgrade::{Checkpoint, ISSUER_LIMITS, UpgradeError};
+use crate::stable_upgrade::{Checkpoint, ISSUER_LIMITS, UpgradeError, hash_part};
 use ic_storage::{DefaultMemoryImpl, Memory, RuntimeMemory};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -199,12 +199,12 @@ fn hash_renewal(
         RenewalProgress::InitialOutcomeUnknown => 3,
         RenewalProgress::PrunedRenewal(_) => 4,
     };
-    digest.update([account.as_slice().len() as u8]);
-    digest.update(account.as_slice());
-    digest.update(epoch.to_le_bytes());
-    digest.update(id);
-    digest.update([tag]);
-    digest.update(login.renewal.sequence().to_le_bytes());
+    hash_part(digest, &[account.as_slice().len() as u8]);
+    hash_part(digest, account.as_slice());
+    hash_part(digest, &epoch.to_le_bytes());
+    hash_part(digest, id);
+    hash_part(digest, &[tag]);
+    hash_part(digest, &login.renewal.sequence().to_le_bytes());
 }
 
 impl MemoryIssuer {
