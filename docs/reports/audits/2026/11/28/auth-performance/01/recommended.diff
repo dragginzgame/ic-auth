@@ -1,0 +1,221 @@
+--- a/crates/ic-auth/src/issuer_memory/checkpoint.rs
++++ b/crates/ic-auth/src/issuer_memory/checkpoint.rs
+@@ -223,6 +223,7 @@
+         let bad = UpgradeError::InvalidCheckpoint;
+         let cfg = self.config;
+         if self.epoch == 0
++            || !(1..=super::login_rows::MAX_LOGINS).contains(&cfg.max_devices_per_account)
+             || self.boot == 0
+             || self.usage.operations as usize != self.operation_expiry.len()
+             || self.usage.operations > cfg.max_operations
+@@ -247,7 +248,7 @@
+             {
+                 return Err(bad);
+             }
+-            let mut references = BTreeMap::new();
++            let mut references = [0u32; super::login_rows::MAX_LOGINS as usize];
+             let mut renewals = 0;
+             for (&id, op) in &owner.operations {
+                 let login = owner.logins.get(&op.login).ok_or(bad)?;
+@@ -332,28 +333,29 @@
+                 {
+                     return Err(bad);
+                 }
+-                *references.entry(op.login).or_insert(0u32) += 1;
++                *references.get_mut(usize::from(login.slot)).ok_or(bad)? += 1;
+                 totals.operations = totals.operations.checked_add(1).ok_or(bad)?;
+                 totals.result_bytes = totals.result_bytes.checked_add(size).ok_or(bad)?;
+             }
+             if renewals != owner.renewals.len() {
+                 return Err(bad);
+             }
+-            let mut slots = BTreeSet::new();
++            let mut slots = 0u8;
+             for (&id, login) in owner.logins.iter() {
+                 if matches!(login.renewal, super::RenewalProgress::InFlight(n) if n == 0 || !owner.renewals.contains_key(&(id, n)))
+                     || matches!(login.renewal, super::RenewalProgress::PrunedRenewal(0))
+                     || !login.policy.valid_limits()
+                     || !generations.insert(login.generation)
+                     || login.slot >= cfg.max_devices_per_account
+-                    || !slots.insert(login.slot)
++                    || slots & (1 << login.slot) != 0
+                     || login.started.checked_add(login.policy.login_ttl_ns) != Some(login.deadline)
+                     || login.generation == 0
+                     || login.generation > self.generation
+-                    || login.references != references.get(&id).copied().unwrap_or(0)
++                    || login.references != references[usize::from(login.slot)]
+                 {
+                     return Err(bad);
+                 }
++                slots |= 1 << login.slot;
+                 if login.references == 0 {
+                     if !self
+                         .idle_logins
+--- a/crates/ic-auth/src/issuer_memory/renewal.rs
++++ b/crates/ic-auth/src/issuer_memory/renewal.rs
+@@ -150,19 +150,7 @@
+     login_epoch: u64,
+     login_id: &'a [u8; 32],
+     sequence: u64,
+-    grants: Vec<Grant<'a>>,
+-}
+-
+-///
+-/// Grant
+-///
+-/// Borrowed role and scopes in the renewal identity encoding.
+-///
+-
+-#[derive(Serialize)]
+-struct Grant<'a> {
+-    target: &'a str,
+-    scopes: Vec<&'a str>,
++    grants: &'a [ic_auth_protocol_types::DelegatedRoleGrant],
+ }
+ 
+ pub(super) fn operation_id(input: &RenewRequest) -> Result<[u8; 32], IssuerError> {
+@@ -171,14 +159,7 @@
+         login_epoch: input.login_epoch,
+         login_id: &input.login_id,
+         sequence: input.sequence,
+-        grants: input
+-            .grants
+-            .iter()
+-            .map(|g| Grant {
+-                target: g.target.as_str(),
+-                scopes: g.scopes.iter().map(|s| s.as_str()).collect(),
+-            })
+-            .collect(),
++        grants: &input.grants,
+     };
+     let bytes = ic_wire::encode(
+         &identity,
+--- a/crates/ic-auth/src/receiver_memory/mod.rs
++++ b/crates/ic-auth/src/receiver_memory/mod.rs
+@@ -526,7 +526,7 @@
+         self.ready()?;
+         let mut authority = host.authority();
+         self.enrolled(&mut authority)?;
+-        policy::check_authority(&authority, self.config.audience)?;
++        let checked = policy::CheckedAuthority::new(&authority, self.config.audience)?;
+         let decoded = DecodedClaims::new(&credential.claims).map_err(MemoryError::Claims)?;
+         let claims = &decoded.claims;
+         if verification::browser_principal(&claims.browser_public_key) != authority.caller {
+@@ -535,9 +535,9 @@
+         self.observe(authority.now_ns)?;
+         let fingerprint = decoded.fingerprint();
+         let selected = self.selected(authority.caller);
+-        if let RetryDecision::ExactRetry { .. } = policy::assess_retry(
++        if let RetryDecision::ExactRetry { .. } = policy::assess_retry_checked(
+             &selected.snapshot(self),
+-            &authority,
++            checked,
+             fingerprint,
+             &request,
+             self.replays.contains_key(&fingerprint),
+@@ -756,10 +756,10 @@
+         let mut current = *authority;
+         self.enrolled(&mut current)?;
+         let authority = &current;
+-        policy::check_authority(authority, self.config.audience)?;
++        let checked = policy::CheckedAuthority::new(authority, self.config.audience)?;
+         self.observe(authority.now_ns)?;
+         let selected = self.selected(authority.caller);
+-        policy::assess_session(&selected.snapshot(self), authority, required_scopes)?;
++        policy::assess_session_checked(&selected.snapshot(self), checked, required_scopes)?;
+         let facts = selected.session.ok_or(SessionPolicyError::InvalidFacts)?;
+         Ok(project(AuthorizedSession {
+             receipt: facts.receipt(),
+@@ -946,7 +946,8 @@
+         let device = row
+             .and_then(CallerRecord::slot)
+             .and_then(|slot| self.slot_owner(slot))
+-            .and_then(|owner| self.callers.get(owner))
++            .filter(|owner| **owner == caller)
++            .and(row)
+             .and_then(CallerRecord::device);
+         records::Selected {
+             session,
+--- a/crates/ic-auth/src/receiver_policy/mod.rs
++++ b/crates/ic-auth/src/receiver_policy/mod.rs
+@@ -270,17 +270,27 @@
+     },
+ }
+ 
++pub(crate) struct CheckedAuthority<'a, 'host>(&'a SessionAuthority<'host>);
++
++impl<'a, 'host> CheckedAuthority<'a, 'host> {
++    pub(crate) fn new(authority: &'a SessionAuthority<'host>, audience: AudienceId) -> Result<Self, SessionPolicyError> {
++        check_authority(authority, audience)?;
++        Ok(Self(authority))
++    }
++}
++
+ /// Assess a proof-free read against current state and protected operation scopes.
+ ///
+ /// Requirements may be empty, duplicated or unordered, but contain at most 16
+ /// validated labels. Snapshot provenance, backend corruption admission, trusted
+ /// clock observation and application effects remain the host's responsibility.
+ /// Recheck after any await; this result cannot authorize a later transaction.
+-pub(crate) fn assess_session(
++pub(crate) fn assess_session_checked(
+     snapshot: &ReceiverSnapshot<'_>,
+-    authority: &SessionAuthority<'_>,
++    checked: CheckedAuthority<'_, '_>,
+     required_scopes: &[ScopeLabel],
+ ) -> Result<(), SessionPolicyError> {
++    let authority = checked.0;
+     if required_scopes.len() > 16 {
+         return Err(SessionPolicyError::InvalidContext);
+     }
+@@ -303,13 +313,14 @@
+ /// stored fingerprint/request still needs all live checks. Proof bytes and expiry
+ /// are intentionally absent; an exact retry may outlive its admission proof.
+ /// A fresh result allows further checking only, never a write or authorization.
+-pub(crate) fn assess_retry(
++pub(crate) fn assess_retry_checked(
+     snapshot: &ReceiverSnapshot<'_>,
+-    authority: &SessionAuthority<'_>,
++    checked: CheckedAuthority<'_, '_>,
+     fingerprint: [u8; 32],
+     request: &SessionRequest,
+     replay_consumed: bool,
+ ) -> Result<RetryDecision, SessionPolicyError> {
++    let authority = checked.0;
+     check_snapshot(snapshot, authority)?;
+     if let Some(session) = snapshot.session
+         && session.fingerprint == fingerprint
+@@ -332,7 +343,7 @@
+     s: &ReceiverSnapshot<'_>,
+     a: &SessionAuthority<'_>,
+ ) -> Result<(), SessionPolicyError> {
+-    check_authority(a, s.audience)?;
++    if a.audience != s.audience { return Err(SessionPolicyError::InvalidContext); }
+     use SessionPolicyError as E;
+     if a.now_ns < s.observed_at_ns {
+         return Err(E::ClockRollback);
+--- a/crates/ic-auth/src/receiver_policy/tests/mod.rs
++++ b/crates/ic-auth/src/receiver_policy/tests/mod.rs
+@@ -5,13 +5,21 @@
+ use crate::{
+     receiver_policy::{
+         DeviceFacts, LoginBinding, LoginFacts, ReceiverSnapshot, RetryDecision, SessionAuthority,
+-        SessionFacts, SessionPolicyError as E, assess_retry, assess_session,
++        SessionFacts, SessionPolicyError as E,
+     },
+     session_request::SessionRequest,
+ };
+ use ic_auth_protocol_types::{
+     AudienceId, AuthRole, CanonicalId, DelegatedRoleGrant, PortableMechanism, Principal, ScopeLabel,
+ };
++
++fn assess_session(s: &ReceiverSnapshot<'_>, a: &SessionAuthority<'_>, scopes: &[ScopeLabel]) -> Result<(), E> {
++    super::assess_session_checked(s, super::CheckedAuthority::new(a, s.audience)?, scopes)
++}
++
++fn assess_retry(s: &ReceiverSnapshot<'_>, a: &SessionAuthority<'_>, fingerprint: [u8; 32], request: &SessionRequest, consumed: bool) -> Result<RetryDecision, E> {
++    super::assess_retry_checked(s, super::CheckedAuthority::new(a, s.audience)?, fingerprint, request, consumed)
++}
+ 
+ const SECOND: u64 = 1_000_000_000;
+ fn principal(n: u8) -> Principal {
