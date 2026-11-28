@@ -11,13 +11,8 @@ use sha2::{Digest, Sha256};
 
 const MAX_PAYLOAD: usize = 128 * 1024 * 1024;
 const CHUNK_ROWS: usize = 256;
-const CHUNK_LIMITS: ic_wire::Limits = ic_wire::Limits {
-    bytes: 2 * 1024 * 1024,
-    allocation: 64 * 1024 * 1024,
-    nodes: 2 * 1024 * 1024,
-    depth: 64,
-};
-const CHECKPOINT_DOMAIN: &[u8] = b"ic-auth.checkpoint.receiver.sparse.v1";
+const MAX_CHUNK_BYTES: usize = 2 * 1024 * 1024;
+const CHECKPOINT_DOMAIN: &[u8] = b"ic-auth.checkpoint.receiver.postcard.v1";
 
 // Bound the caller key, retained login fields and session option tag, including
 // worst-case principal lengths and varints. Session and replay bodies are
@@ -101,14 +96,14 @@ struct Saved(#[serde(with = "Fields")] MemoryReceiver);
 // Persist authoritative rows in bounded, ordered chunks. Derived indexes are
 // restored from the same rows, and a single outer digest commits all chunks.
 fn write_chunk<T: Serialize + ?Sized>(out: &mut Vec<u8>, value: &T) -> Result<(), UpgradeError> {
-    let bytes =
-        crate::stable_upgrade::record::encode(value, ic_wire::Encoding::Payload, CHUNK_LIMITS)
-            .map_err(|_| UpgradeError::Capacity)?;
-    if out.len() + 4 + bytes.len() > DIGEST_BYTES + MAX_PAYLOAD {
+    let len = postcard::experimental::serialized_size(value).map_err(|_| UpgradeError::Capacity)?;
+    if len > MAX_CHUNK_BYTES || out.len() + 4 + len > DIGEST_BYTES + MAX_PAYLOAD {
         return Err(UpgradeError::Capacity);
     }
-    out.extend_from_slice(&(bytes.len() as u32).to_le_bytes());
-    out.extend_from_slice(&bytes);
+    out.extend_from_slice(&(len as u32).to_le_bytes());
+    let start = out.len();
+    out.resize(start + len, 0);
+    postcard::to_slice(value, &mut out[start..]).map_err(|_| UpgradeError::Capacity)?;
     Ok(())
 }
 
@@ -120,14 +115,16 @@ fn read_u32(bytes: &mut &[u8]) -> Result<usize, UpgradeError> {
     Ok(u32::from_le_bytes(*value) as usize)
 }
 
-fn read_chunk<T: serde::de::DeserializeOwned>(bytes: &mut &[u8]) -> Result<T, UpgradeError> {
+fn read_chunk<'a>(bytes: &mut &'a [u8]) -> Result<&'a [u8], UpgradeError> {
     let len = read_u32(bytes)?;
+    if len > MAX_CHUNK_BYTES {
+        return Err(UpgradeError::InvalidCheckpoint);
+    }
     let (chunk, rest) = bytes
         .split_at_checked(len)
         .ok_or(UpgradeError::InvalidCheckpoint)?;
     *bytes = rest;
-    crate::stable_upgrade::record::decode(chunk, ic_wire::Encoding::Payload, CHUNK_LIMITS)
-        .map_err(|_| UpgradeError::InvalidCheckpoint)
+    Ok(chunk)
 }
 
 fn write_rows<K: Serialize, V: Serialize>(
@@ -163,11 +160,15 @@ fn read_rows<K: Ord + serde::de::DeserializeOwned, V: serde::de::DeserializeOwne
     }
     let mut rows = BTreeMap::new();
     while rows.len() < count {
-        let chunk: ic_wire::List<(K, V), CHUNK_ROWS> = read_chunk(bytes)?;
-        if chunk.as_slice().len() != (count - rows.len()).min(CHUNK_ROWS) {
+        let (len, mut body) = postcard::take_from_bytes::<usize>(read_chunk(bytes)?)
+            .map_err(|_| UpgradeError::InvalidCheckpoint)?;
+        if len != (count - rows.len()).min(CHUNK_ROWS) {
             return Err(UpgradeError::InvalidCheckpoint);
         }
-        for (key, value) in chunk.into_vec() {
+        for _ in 0..len {
+            let ((key, value), rest) = postcard::take_from_bytes::<(K, V)>(body)
+                .map_err(|_| UpgradeError::InvalidCheckpoint)?;
+            body = rest;
             if rows
                 .last_key_value()
                 .is_some_and(|(previous, _)| previous >= &key)
@@ -175,6 +176,9 @@ fn read_rows<K: Ord + serde::de::DeserializeOwned, V: serde::de::DeserializeOwne
                 return Err(UpgradeError::InvalidCheckpoint);
             }
             rows.insert(key, value);
+        }
+        if !body.is_empty() {
+            return Err(UpgradeError::InvalidCheckpoint);
         }
     }
     Ok(rows)
@@ -222,7 +226,8 @@ impl<M: Memory> StableReceiver<M> {
         validate_checkpoint_budget(config)?;
         let mut checkpoint = Checkpoint::load(memory)?;
         let mut payload = checkpoint.payload(CHECKPOINT_DOMAIN, canister_version)?;
-        let (Saved(mut inner), commitment): (Saved, [u8; 32]) = read_chunk(&mut payload)?;
+        let (Saved(mut inner), commitment): (Saved, [u8; 32]) =
+            crate::stable_upgrade::decode_exact(read_chunk(&mut payload)?)?;
         let saved_config = inner.config;
         saved_config
             .login
@@ -453,6 +458,20 @@ impl MemoryReceiver {
 mod tests {
     use super::*;
     use ic_auth_protocol_types::CanonicalId;
+
+    #[test]
+    fn row_chunks_require_the_exact_count_and_full_consumption() {
+        // One declared row, then a Postcard sequence of (u8, u8) rows.
+        for body in [&[0][..], &[2, 1, 2, 3, 4], &[1, 1], &[1, 1, 2, 3]] {
+            let mut bytes = 1u32.to_le_bytes().to_vec();
+            bytes.extend_from_slice(&(body.len() as u32).to_le_bytes());
+            bytes.extend_from_slice(body);
+            assert_eq!(
+                read_rows::<u8, u8>(&mut bytes.as_slice(), 1),
+                Err(UpgradeError::InvalidCheckpoint)
+            );
+        }
+    }
 
     #[test]
     fn checkpoint_budget_accounts_for_dormant_slots_and_chunk_framing() {

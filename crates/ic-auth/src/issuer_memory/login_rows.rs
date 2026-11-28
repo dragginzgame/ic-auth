@@ -92,9 +92,6 @@ impl<'de> serde::Deserialize<'de> for LoginRows {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::stable_upgrade::ISSUER_LIMITS;
-    use ic_wire::Encoding;
-
     struct LoginMap<'a>(&'a [Identity], &'a Login);
 
     impl serde::Serialize for LoginMap<'_> {
@@ -116,17 +113,8 @@ mod tests {
             .next()
             .unwrap();
         let decode = |keys: &[Identity]| {
-            let bytes = crate::stable_upgrade::record::encode(
-                &LoginMap(keys, login),
-                Encoding::Payload,
-                ISSUER_LIMITS,
-            )
-            .unwrap();
-            crate::stable_upgrade::record::decode::<LoginRows>(
-                &bytes,
-                Encoding::Payload,
-                ISSUER_LIMITS,
-            )
+            let bytes = postcard::to_allocvec(&LoginMap(keys, login)).unwrap();
+            crate::stable_upgrade::decode_exact::<LoginRows>(&bytes)
         };
         let keys: Vec<_> = (0..9).rev().map(|epoch| (epoch, [0; 32])).collect();
         let rows = decode(&keys[..8]).unwrap();

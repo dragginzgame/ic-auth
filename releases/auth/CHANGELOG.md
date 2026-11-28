@@ -2,6 +2,13 @@
 
 The `auth` group covers `ic-auth`. Its separate ledger follows [0.48.7](../history.md#0487---2026-11-19).
 
+## [0.55.0] - 2026-11-28
+
+### ⚠️ Breaking changes
+
+- Stateful Auth uses Postcard directly. Issuer and receiver checkpoints from 0.54.4 and earlier are refused. Populated installations require fresh Auth state and users must authenticate again.
+- Renewal operation IDs use an Auth-specific hash domain. Wire remains available through the separate transport crate for endpoint consumers.
+
 ## [0.54.4] - 2026-11-28
 
 - Use IC Wire 0.34.0 and its shared encoder for closed checkpoint chunks and renewal identities.

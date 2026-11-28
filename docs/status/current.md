@@ -1,8 +1,13 @@
 # Current status
 
+Auth 0.55.0 uses Postcard for both owners’ private checkpoints and
+a new domain for renewal IDs. It refuses images sealed by 0.54.4 and earlier.
+Populated installations require fresh Auth state before adopting this cut.
+The public Auth Wire and browser formats retain their existing contracts.
+
 Auth 0.54.0 and Auth Wire 0.52.0 require the IC Wire 0.33 sparse format. Upgrade the browser and host together. Previously issued transport frames, stored browser credential journals, and earlier issuer and receiver checkpoints are refused. A populated 0.53 installation cannot upgrade in place. Provision fresh Auth state and have users authenticate again. The sparse renewal request also produces a new operation ID.
 
-Auth **0.54.4** supports 100,000 sessions, 400,000 replays and 125,000 device slots, with 64 MiB of logical row capacity. Synchronous authorization borrows the signed extension.
+Auth **0.55.0** supports 100,000 sessions, 400,000 replays and 125,000 device slots, with 64 MiB of logical row capacity. Synchronous authorization borrows the signed extension.
 
 Auth **0.52.0** reclaims expired device slots and permits a host-configured increase in the receiver slot ceiling during upgrade.
 Host integration is tracked in [Canic #89](https://github.com/dragginzgame/canic/issues/89) for receiver row budgets and [Toko #23](https://github.com/dragginzgame/toko-new/issues/23) for browser epoch discovery.

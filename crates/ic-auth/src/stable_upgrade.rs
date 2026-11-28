@@ -9,8 +9,6 @@ use ic_storage::{
 };
 #[cfg(feature = "issuer-stable")]
 use serde::Serialize;
-#[cfg(feature = "issuer-stable")]
-use serde::de::DeserializeOwned;
 use sha2::{Digest, Sha256};
 use std::{borrow::Cow, error::Error, fmt};
 
@@ -23,14 +21,6 @@ pub(crate) fn hash_part(hash: &mut Sha256, bytes: &[u8]) {
 pub(crate) const DIGEST_BYTES: usize = 32;
 
 pub(crate) const ISSUER_MAX_PAYLOAD: usize = 8 * 1024 * 1024;
-#[cfg(feature = "issuer-stable")]
-pub(crate) const ISSUER_LIMITS: ic_wire::Limits = ic_wire::Limits {
-    bytes: ISSUER_MAX_PAYLOAD,
-    allocation: 256 * 1024 * 1024,
-    nodes: 8 * 1024 * 1024,
-    depth: 64,
-};
-
 ///
 /// UpgradeError
 ///
@@ -59,63 +49,50 @@ impl fmt::Display for UpgradeError {
 
 impl Error for UpgradeError {}
 
-/// Per-record extension with the same Wire byte bound on encode and decode.
+/// Check extension lengths before allocating their owned representation.
 pub(crate) mod extension {
     use ic_auth_protocol_types::MAX_TOKEN_EXT_BYTES;
-    use ic_wire::{Bytes, BytesRef};
     use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
     pub(crate) fn serialize<S: Serializer>(
         value: &Option<Vec<u8>>,
         serializer: S,
     ) -> Result<S::Ok, S::Error> {
+        if value
+            .as_ref()
+            .is_some_and(|bytes| bytes.len() > MAX_TOKEN_EXT_BYTES)
+        {
+            return Err(serde::ser::Error::custom("oversize Auth extension"));
+        }
         value
             .as_deref()
-            .map(BytesRef::<MAX_TOKEN_EXT_BYTES>::new)
-            .transpose()
-            .map_err(serde::ser::Error::custom)?
+            .map(serde_bytes::Bytes::new)
             .serialize(serializer)
     }
 
     pub(crate) fn deserialize<'de, D: Deserializer<'de>>(
-        deserializer: D,
+        de: D,
     ) -> Result<Option<Vec<u8>>, D::Error> {
-        Ok(Option::<Bytes<MAX_TOKEN_EXT_BYTES>>::deserialize(deserializer)?.map(Bytes::into_vec))
+        Option::<&[u8]>::deserialize(de)?
+            .map(|bytes| {
+                if bytes.len() > MAX_TOKEN_EXT_BYTES {
+                    return Err(serde::de::Error::custom("oversize Auth extension"));
+                }
+                Ok(bytes.to_vec())
+            })
+            .transpose()
     }
 }
 
-// Owner-specific checkpoint chunks and renewal identities have a closed sparse root.
-pub(crate) mod record {
-    use ic_wire::{
-        Encoding, Error, Limits,
-        evolution::{self, Projected},
-    };
-    use serde::{Serialize, de::DeserializeOwned};
-
-    pub(crate) use ic_wire::evolution::encode_closed_core as encode;
-
-    /// Decode a closed record and refuse unexpected extension fields.
-    pub(crate) fn decode<T: DeserializeOwned>(
-        bytes: &[u8],
-        encoding: Encoding,
-        limits: Limits,
-    ) -> Result<T, Error> {
-        evolution::decode_projected(bytes, encoding, limits, |record, context| {
-            record
-                .extensions
-                .visit(context, |_, _| Err(Error::Incompatible))?;
-            Ok(record.core)
-        })
+pub(crate) fn decode_exact<T: serde::de::DeserializeOwned>(
+    bytes: &[u8],
+) -> Result<T, UpgradeError> {
+    let (value, rest) =
+        postcard::take_from_bytes(bytes).map_err(|_| UpgradeError::InvalidCheckpoint)?;
+    if !rest.is_empty() {
+        return Err(UpgradeError::InvalidCheckpoint);
     }
-
-    /// Measure a record including its sparse root.
-    pub(crate) fn encoded_len<T: Serialize + ?Sized>(
-        value: &T,
-        encoding: Encoding,
-        limits: Limits,
-    ) -> Result<usize, Error> {
-        evolution::projected_len(&Projected::empty(value), encoding, limits)
-    }
+    Ok(value)
 }
 
 ///
@@ -173,21 +150,15 @@ impl<M: Memory, const MAX_PAYLOAD: usize> Checkpoint<M, MAX_PAYLOAD> {
         domain: &[u8],
         canister_version: u64,
         value: &T,
-        limits: ic_wire::Limits,
     ) -> Result<(), UpgradeError> {
-        let payload_len = record::encoded_len(value, ic_wire::Encoding::Payload, limits)
-            .map_err(|_| UpgradeError::Capacity)?;
+        let payload_len =
+            postcard::experimental::serialized_size(value).map_err(|_| UpgradeError::Capacity)?;
         if payload_len > MAX_PAYLOAD {
             return Err(UpgradeError::Capacity);
         }
         let mut image = vec![0; DIGEST_BYTES + payload_len];
-        let encoded = ic_wire::evolution::encode_projected_to_slice(
-            &mut image[DIGEST_BYTES..],
-            ic_wire::Encoding::Payload,
-            limits,
-            |_| Ok(ic_wire::evolution::Projected::empty(value)),
-        )
-        .map_err(|_| UpgradeError::Capacity)?;
+        let encoded = postcard::to_slice(value, &mut image[DIGEST_BYTES..])
+            .map_err(|_| UpgradeError::Capacity)?;
         if encoded.len() != payload_len {
             return Err(UpgradeError::Capacity);
         }
@@ -225,21 +196,15 @@ impl<M: Memory, const MAX_PAYLOAD: usize> Checkpoint<M, MAX_PAYLOAD> {
             .split_first_chunk::<DIGEST_BYTES>()
             .ok_or(UpgradeError::InvalidCheckpoint)?;
 
+        if payload.len() > MAX_PAYLOAD {
+            return Err(UpgradeError::InvalidCheckpoint);
+        }
         let digest = checkpoint_digest(domain, canister_version, payload);
         if digest != *expected {
             return Err(UpgradeError::InvalidCheckpoint);
         }
 
         Ok(payload)
-    }
-
-    #[cfg(feature = "issuer-stable")]
-    pub(crate) fn decode<T: DeserializeOwned>(
-        payload: &[u8],
-        limits: ic_wire::Limits,
-    ) -> Result<T, UpgradeError> {
-        record::decode(payload, ic_wire::Encoding::Payload, limits)
-            .map_err(|_| UpgradeError::InvalidCheckpoint)
     }
 
     pub(crate) fn consume(&mut self) {
@@ -298,9 +263,11 @@ mod tests {
     #[test]
     fn prior_format_digests_are_refused_before_payload_decoding() {
         let key = "auth.checkpoint.v1";
-        const ISSUER: &str = "ic-auth.issuer.checkpoint.sparse.v1";
-        const RECEIVER: &str = "ic-auth.checkpoint.receiver.sparse.v1";
+        const ISSUER: &str = "ic-auth.issuer.checkpoint.postcard.v1";
+        const RECEIVER: &str = "ic-auth.checkpoint.receiver.postcard.v1";
         for (legacy, current, version_bound) in [
+            ("ic-auth.issuer.checkpoint.sparse.v1", ISSUER, true),
+            ("ic-auth.checkpoint.receiver.sparse.v1", RECEIVER, true),
             ("ic-auth.issuer.checkpoint.v1", ISSUER, true),
             ("ic-auth.checkpoint.receiver.v1", RECEIVER, true),
             ("ic-auth.issuer.v1", ISSUER, false),

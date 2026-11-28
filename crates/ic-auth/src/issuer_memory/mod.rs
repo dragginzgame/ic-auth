@@ -972,13 +972,15 @@ fn validate_request(
 
 #[cfg(feature = "issuer-stable")]
 mod signature_bytes {
-    use serde::{Deserialize, Deserializer, Serialize, Serializer};
+    use serde::{Deserialize, Deserializer, Serializer};
 
     pub(super) fn serialize<S: Serializer>(bytes: &[u8; 64], ser: S) -> Result<S::Ok, S::Error> {
-        ic_wire::ByteArray::new(*bytes).serialize(ser)
+        ser.serialize_bytes(bytes)
     }
 
     pub(super) fn deserialize<'de, D: Deserializer<'de>>(de: D) -> Result<[u8; 64], D::Error> {
-        ic_wire::ByteArray::<64>::deserialize(de).map(|bytes| bytes.into_array())
+        <&[u8]>::deserialize(de)?
+            .try_into()
+            .map_err(|_| serde::de::Error::custom("invalid signature length"))
     }
 }

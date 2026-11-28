@@ -379,12 +379,11 @@ does not reset this watermark or authorize recreating consumed work. Retained
 browser-authenticated reconciliation remains readable after expiry, restart or
 revocation; fresh preparation does not bypass revocation.
 
-Renewal IDs preserve SHA-256 of the existing request frame at identity
-`0x41555448495201`, with all four original encoding allowances. A private borrowed
-projection uses published Wire; it is not a persistence codec or endpoint. Three
-independently packed Node frame/hash vectors cover consecutive IDs and wide
-integer/principal/grant fields. The issuer feature selects Wire, Serde and Platform
-Types self-authenticating principal support without enabling either verifier.
+A renewal ID is SHA-256 over the ASCII domain `ic-auth.renewal.v1` followed by
+the Postcard encoding of account, login epoch, login ID, sequence and grants in
+that order. Three independently packed Node vectors cover consecutive IDs and
+wide integer, principal and grant fields. Stateful Auth uses Postcard directly
+for private records. Canic mounts the separate Auth Wire transport contracts.
 
 Preserved in this slice: account/epoch/operation and account/login identities,
 canonical Ed25519 bytes, immutable binding/grants/policy, device exhaustion,

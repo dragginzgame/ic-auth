@@ -5,12 +5,12 @@ use super::{
     IssuerPolicy, IssuerSigning, IssuerTicket, IssuerUsage, MemoryIssuer, Phase, Principal,
     WorkBucket, expiry,
 };
-use crate::stable_upgrade::{Checkpoint, ISSUER_LIMITS, UpgradeError, hash_part};
+use crate::stable_upgrade::{Checkpoint, UpgradeError, decode_exact, hash_part};
 use ic_storage::{DefaultMemoryImpl, Memory, RuntimeMemory};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
-const CHECKPOINT_DOMAIN: &[u8] = b"ic-auth.issuer.checkpoint.sparse.v1";
+const CHECKPOINT_DOMAIN: &[u8] = b"ic-auth.issuer.checkpoint.postcard.v1";
 
 ///
 /// PolicyLimits
@@ -124,10 +124,8 @@ impl<M: Memory> StableIssuer<M> {
         canister_version: u64,
     ) -> Result<Self, UpgradeError> {
         let mut checkpoint = Checkpoint::load(memory)?;
-        let (Saved(mut inner), commitment): (Saved, [u8; 32]) = Checkpoint::<M>::decode(
-            checkpoint.payload(CHECKPOINT_DOMAIN, canister_version)?,
-            ISSUER_LIMITS,
-        )?;
+        let (Saved(mut inner), commitment): (Saved, [u8; 32]) =
+            decode_exact(checkpoint.payload(CHECKPOINT_DOMAIN, canister_version)?)?;
         if inner.config != config {
             return Err(UpgradeError::Configuration);
         }
@@ -152,7 +150,6 @@ impl<M: Memory> StableIssuer<M> {
             CHECKPOINT_DOMAIN,
             canister_version,
             &(SavedRef(&self.inner), self.inner.renewal_digest()),
-            ISSUER_LIMITS,
         )?;
         self.inner.close();
 
@@ -417,13 +414,8 @@ mod tests {
         let key = StableKey::parse(key).unwrap();
         let lease = || runtime.open_memory(&key).unwrap();
         let mut cell = Checkpoint::<_>::create(lease()).unwrap();
-        cell.save(
-            CHECKPOINT_DOMAIN,
-            10,
-            &(SavedRef(&issuer), commitment),
-            ISSUER_LIMITS,
-        )
-        .unwrap();
+        cell.save(CHECKPOINT_DOMAIN, 10, &(SavedRef(&issuer), commitment))
+            .unwrap();
         drop(cell);
         assert!(matches!(
             StableIssuer::reopen(lease(), issuer.config, 51, 11),

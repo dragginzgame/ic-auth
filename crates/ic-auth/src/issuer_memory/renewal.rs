@@ -133,10 +133,6 @@ impl MemoryIssuer {
     }
 }
 
-// Preserve the reference RenewRequest field order, ordinary fixed u8 array and
-// transparent string labels. This private encoding exists only for the existing
-// operation identity, not as a stored-record codec or a new public Wire endpoint.
-
 ///
 /// RenewalIdentity
 ///
@@ -160,19 +156,10 @@ pub(super) fn operation_id(input: &RenewRequest) -> Result<[u8; 32], IssuerError
         sequence: input.sequence,
         grants: &input.grants,
     };
-    let bytes = crate::stable_upgrade::record::encode(
-        &identity,
-        ic_wire::Encoding::Frame {
-            method: 0x41555448495201,
-            direction: ic_wire::Direction::Request,
-        },
-        ic_wire::Limits {
-            bytes: 73_728,
-            allocation: 1_048_576,
-            nodes: 16_384,
-            depth: 16,
-        },
-    )
-    .map_err(|_| IssuerError::Invalid)?;
-    Ok(Sha256::digest(bytes).into())
+    let bytes = postcard::to_allocvec(&identity).map_err(|_| IssuerError::Invalid)?;
+    Ok(Sha256::new()
+        .chain_update(b"ic-auth.renewal.v1")
+        .chain_update(bytes)
+        .finalize()
+        .into())
 }

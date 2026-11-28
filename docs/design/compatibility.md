@@ -1,5 +1,10 @@
 # Compatibility and acceptance
 
+Auth 0.55.0 uses Postcard for both owners’ private checkpoints and
+a new domain for renewal IDs. It refuses images sealed by 0.54.4 and earlier.
+Populated installations require fresh Auth state before adopting this cut.
+The public Auth Wire and browser formats retain their existing contracts.
+
 Auth 0.54.0 and Auth Wire 0.52.0 require the IC Wire 0.33 sparse format. Upgrade the browser and host together. Previously issued transport frames, stored browser credential journals, and earlier issuer and receiver checkpoints are refused. A populated 0.53 installation cannot upgrade in place. Provision fresh Auth state and have users authenticate again. The sparse renewal request also produces a new operation ID.
 
 ## Current contract and historical provenance
@@ -83,7 +88,7 @@ future storage obligation.
 The volatile issuer checks account-scoped intent identity, capacity reservation
 before effects, nonce/approval binding, original windows, sequential browser
 renewal, lookup-only unknown outcomes and exact-result reconciliation. Independent
-Node/OpenSSL claims/signatures and Wire-derived renewal identity vectors preserve
+Node/OpenSSL claims/signatures and independently packed renewal identity vectors preserve
 reference bytes. Indexed pruning has a 32-row ceiling, reference-protected logins,
 deterministic expiry ties, exact quota release and consumed-ID epoch closure
 separate from restart fencing. Native fault injection covers partial publication,
