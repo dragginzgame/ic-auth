@@ -2,6 +2,11 @@
 
 The `auth` group covers `ic-auth`. Its separate ledger follows [0.48.7](../history.md#0487---2026-11-19).
 
+## [0.54.1] - 2026-11-28
+
+- Derive the caller principal once per decoded credential and reuse the issuer account lookup during renewal.
+- Share checkpoint hashing between state owners and across seal and reopen. Existing 0.54.0 checkpoints can reopen with 0.54.1.
+
 ## [0.54.0] - 2026-11-28
 
 ### ⚠️ Breaking
