@@ -2,6 +2,10 @@
 
 The `auth` group covers `ic-auth`. Its separate ledger follows [0.48.7](../history.md#0487---2026-11-19).
 
+## [0.54.2] - 2026-11-28
+
+- Update the locked Wasm storage dependency to IC Platform Runtime 0.23.28 and qualify the host fixture with its matching endpoint macros.
+
 ## [0.54.1] - 2026-11-28
 
 - Derive the caller principal once per decoded credential and reuse the issuer account lookup during renewal.
