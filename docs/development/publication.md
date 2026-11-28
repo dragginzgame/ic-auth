@@ -1,6 +1,6 @@
 # Crates.io publication scope
 
-This release publishes Auth 0.54.2 to crates.io. It uses the published protocol-types 0.44.2.
+This release publishes protocol-types 0.44.3 followed by Auth 0.54.3 to crates.io.
 
 | Product crate | Published responsibility | In-repository prerequisite |
 | --- | --- | --- |

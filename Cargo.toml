@@ -10,7 +10,7 @@ license-file = "LICENSE.md"
 
 [workspace.dependencies]
 # Production
-ic-auth-protocol-types = { version = "0.44.2", path = "crates/ic-auth-protocol-types" }
+ic-auth-protocol-types = { version = "0.44.3", path = "crates/ic-auth-protocol-types" }
 ic-platform = { version = "0.35.1", default-features = false }
 ic-platform-types = { version = "0.21.6", default-features = false }
 ic-storage = "0.80.0"

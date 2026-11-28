@@ -2,6 +2,10 @@
 
 The `protocol-types` group covers `ic-auth-protocol-types`. Its separate ledger follows [0.43.2](../history.md#0486---2026-11-19).
 
+## [0.44.3] - 2026-11-28
+
+- Validate scope labels in one byte scan while preserving the grammar, error precedence and offsets.
+
 ## [0.44.2] - 2026-11-26
 
 ### 🔧 Changed

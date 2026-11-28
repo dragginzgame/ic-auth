@@ -2,6 +2,10 @@
 
 The `auth` group covers `ic-auth`. Its separate ledger follows [0.48.7](../history.md#0487---2026-11-19).
 
+## [0.54.3] - 2026-11-28
+
+- Speed up matching scope lists, reuse canonically validated grants during admission, and move verified extension bytes into the session receipt.
+
 ## [0.54.2] - 2026-11-28
 
 - Update the locked Wasm storage dependency to IC Platform Runtime 0.23.28 and qualify the host fixture with its matching endpoint macros.
