@@ -9,11 +9,11 @@ stay in the product crates.
 
 ## Installed selection
 
-Toko Tooling **0.46.10** is selected by Cargo and installed through its authenticated
+Toko Tooling **0.47.0** is selected by Cargo and installed through its authenticated
 exporter. Cargo.lock and `.toko-tooling.snapshot` identify archive SHA-256
-`695c663167c3cc8fcf8bb3dacb431899ccb9bfe685c67474b1a5f3dd827eb606`.
+`acd5426e8fe16b4e8c36ae3134a807f29d2b6a245ef06bae1b4efb39a3a7149a`.
 The release source is
-[`cb2386ec049be017208e4991462be9622a114c7d`](https://github.com/dragginzgame/toko-tooling/tree/cb2386ec049be017208e4991462be9622a114c7d).
+[`58669eaf7f528f790dec851e05af84536bcb2e06`](https://github.com/dragginzgame/toko-tooling/tree/58669eaf7f528f790dec851e05af84536bcb2e06).
 Do not hand-edit the receipt or installed vendor files.
 
 The executable selections are `make/consumer.mk`, `make/cargo-dependencies.mk`,
@@ -163,8 +163,8 @@ from bootstrap, without Cargo selection admission.
 ## Hosted CI
 
 [Auth CI](../../.github/workflows/ci.yml) runs on main pushes, pull requests and
-manual dispatch. Native contract tests run on Ubuntu 24.04 and macOS 15, including
-both Apple Silicon and Intel. Rustup prepares the tracked toolchain and components;
+manual dispatch. Native contract tests run on Ubuntu 24.04 x86-64 and macOS 15
+on Apple Silicon. Rustup prepares the tracked toolchain and components;
 the authenticated common-tools action restores caches, installs and admits the
 pinned tools, then saves prepared caches before product checks. The Linux job runs the independent signing-fixture checks once with Node 24.21.0.
 

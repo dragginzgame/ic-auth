@@ -13,7 +13,7 @@ Auth **0.52.0** reclaims expired device slots and permits a host-configured incr
 Host integration is tracked in [Canic #89](https://github.com/dragginzgame/canic/issues/89) for receiver row budgets and [Toko #23](https://github.com/dragginzgame/toko-new/issues/23) for browser epoch discovery.
 Auth Wire **0.53.1** includes the extension in session admission and read replies. Protocol-types is **0.44.3**
 and the private browser client is **0.2.0**. The checkout uses authenticated
-Toko Tooling 0.46.10, IC Platform 0.35.1, IC Platform Runtime 0.23.29, IC Platform Types 0.21.6 and IC Wire 0.34.1. Production consumer acceptance remains open. The stable-only API uses
+Toko Tooling 0.47.0, IC Platform 0.35.1, IC Platform Runtime 0.23.29, IC Platform Types 0.21.6 and IC Wire 0.34.1. Production consumer acceptance remains open. The stable-only API uses
 `receiver-stable` and `issuer-stable` with published `ic-storage` 0.80.6. Stable installations require fresh Storage 0.80 backing. Both owners use v1 checkpoints and require adjacent canister versions. Pre-cut images are refused. Historical cost records
 identify the exact cohorts and artifacts measured.
 

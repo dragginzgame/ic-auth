@@ -2,6 +2,12 @@
 
 The `auth` group covers `ic-auth`. Its separate ledger follows [0.48.7](../history.md#0487---2026-11-19).
 
+## [0.55.2] - Unreleased
+
+### 🔧 Changed
+
+- Adopt Toko Tooling 0.47.0. Auth's native CI targets Ubuntu x86-64 and Apple Silicon macOS.
+
 ## [0.55.1] - 2026-11-29
 
 ### 🎯 Qualification
