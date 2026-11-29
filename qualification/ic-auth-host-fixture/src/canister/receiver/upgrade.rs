@@ -6,6 +6,7 @@ use ic_platform_runtime::system as api;
 use ic_storage::{
     AllocationGrants, DefaultMemoryImpl, GenericAllocationPolicy, MemoryAuthority, MemoryRequest,
     MemoryRuntime, RuntimeMemory, SealedDeclarationSnapshot, StableKey, adapter::StableCell,
+    stable_cell_payload_length,
 };
 use serde::{Deserialize, Serialize};
 use std::ops::{Deref, DerefMut};
@@ -165,6 +166,7 @@ pub(in crate::canister) fn reopen((grow, fault): (bool, bool)) {
     if grow {
         saved.capacity.logins = saved.capacity.logins.checked_add(1).unwrap();
     }
+    let checkpoint_bytes = stable_cell_payload_length(&receiver, usize::MAX).unwrap_or_default();
     let receiver = StableReceiver::reopen(
         receiver,
         config(saved.authority, saved.capacity),
@@ -189,6 +191,7 @@ pub(in crate::canister) fn reopen((grow, fault): (bool, bool)) {
             application_writes: saved.application_writes,
             capacity: saved.capacity,
             wide_scopes: saved.capacity.wide_scopes,
+            checkpoint_bytes: checkpoint_bytes as u64,
         }
     });
     if fault {

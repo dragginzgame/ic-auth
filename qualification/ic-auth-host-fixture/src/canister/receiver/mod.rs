@@ -49,6 +49,7 @@ struct State {
     entry: Option<Snapshot>,
     application_writes: u32,
     wide_scopes: bool,
+    checkpoint_bytes: u64,
 }
 
 thread_local! {
@@ -107,6 +108,7 @@ fn refusal(e: MemoryError) -> Refusal {
         MemoryError::Closed => Refusal::Closed,
         MemoryError::Policy(SessionPolicyError::Revoked) => Refusal::Revoked,
         MemoryError::Policy(SessionPolicyError::MissingOrExpired) => Refusal::Missing,
+        MemoryError::Policy(SessionPolicyError::Capacity) => Refusal::Capacity,
         MemoryError::Proof(_) => Refusal::Proof,
         _ => Refusal::Other,
     }
@@ -334,6 +336,7 @@ pub(super) fn observe() -> Observation {
             credit: (0, 0),
             observed_at_ns: 0,
             application_writes: s.application_writes,
+            checkpoint_bytes: s.checkpoint_bytes,
             enrollment: s
                 .receiver
                 .as_ref()

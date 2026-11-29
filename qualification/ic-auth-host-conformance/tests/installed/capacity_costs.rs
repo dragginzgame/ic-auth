@@ -54,7 +54,7 @@ async fn capacity_cost_observations() {
     assert_eq!(before.logins, (1, 0));
     assert_eq!((before.usage.0, before.usage.1), (1, 1));
     let (sample, request_bytes) = receiver_support::measure(pic, full, candidate, &other).await;
-    assert_eq!(sample.result, Err(Refusal::Other));
+    assert_eq!(sample.result, Err(Refusal::Capacity));
     let after = receiver::observe(pic, full).await;
     assert_eq!(after.usage, before.usage);
     assert_eq!(after.logins, before.logins);
@@ -94,7 +94,7 @@ async fn capacity_cost_observations() {
         receiver::control(pic, full, candidate, &other)
             .await
             .unwrap(),
-        Err(Refusal::Other)
+        Err(Refusal::Capacity)
     );
     let retained = receiver::observe(pic, full).await;
     assert_eq!(retained.usage, logged_out.usage);
@@ -166,7 +166,7 @@ async fn replay_capacity_cost_observations() {
         Ok(Outcome::Admitted(false, _))
     ));
     let (sample, request_bytes) = receiver_support::measure(pic, full, caller, &candidate).await;
-    assert_eq!(sample.result, Err(Refusal::Other));
+    assert_eq!(sample.result, Err(Refusal::Capacity));
     let after = receiver::observe(pic, full).await;
     assert_eq!(after.usage, before.usage);
     assert_eq!(after.logins, before.logins);

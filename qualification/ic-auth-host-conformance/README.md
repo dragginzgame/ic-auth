@@ -328,3 +328,26 @@ predecessor is missing. Keep both histories closed. This witness supports the
 [complete-loss decision](../../docs/design/authentication.md#receiver-recovery-after-complete-volatile-loss).
 Recovery of a private application record and any future independently authorized
 cutover need separate qualification.
+
+### Receiver capacity across upgrade
+
+Run the installed scale case with a prepared PocketIC 16.x server and Node.
+
+```sh
+POCKET_IC_SERVER_URL=http://127.0.0.1:PORT \
+  make qualify-host HOST_TEST_FILTER='protected_login_capacity_survives_upgrade --nocapture'
+```
+
+The receiver has 10,000 protected login slots and 32 session slots. Node/OpenSSL
+independently signs one credential per account. The harness advances simulator
+time and prunes expired sessions and replays between batches, leaving the device
+slots protected. The same valid overflow credential receives a capacity refusal
+before the stopped upgrade and after reopening the same Wasm and refreshing
+authority. Once protection expires, a one-row prune frees a slot and the same
+credential is admitted. The run reports the receiver checkpoint image size and
+the simulator cycle balance delta for stop, upgrade and start.
+
+The local Linux x86-64 run used PocketIC 16.1.0 on an application subnet, Rust
+1.100.0 and Node 24.21.0. It measured **1,630,751 checkpoint bytes** and
+**9,802,736,327 stop/upgrade/start cycles**. The installed Wasm SHA-256 was
+`4c0fc99105156e69539bbaab7640576fd8ad4c653a1b9dbcb2aca6cad2daf40e`.

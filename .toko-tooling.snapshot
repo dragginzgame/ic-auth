@@ -1,9 +1,9 @@
 # Toko Tooling snapshot v1
-# version	0.46.9
+# version	0.46.10
 # layout	vendor
 format	1
 source	https://crates.io/crates/toko-tooling
-revision	42cc531ac13934abd2fff578d828bc36166edda0612dc9c6e5fdcbf8af1e6257
+revision	695c663167c3cc8fcf8bb3dacb431899ccb9bfe685c67474b1a5f3dd827eb606
 # entrypoint	TOKO-TOOLING.md
 # entrypoint	LICENSE.md
 # entrypoint	CONTRIBUTING.md
@@ -14,7 +14,7 @@ revision	42cc531ac13934abd2fff578d828bc36166edda0612dc9c6e5fdcbf8af1e6257
 # entrypoint	vendor/toko-tooling/.github/actions/retain-failure-evidence/action.yml
 # entrypoint	vendor/toko-tooling/scripts/ci/install-ci-tool.sh
 # entrypoint	vendor/toko-tooling/scripts/ci/SetupDiagnostics.pm
-file	0a9832247b124afd4ce78c19a563a32ced1ba61a94cbe6ce2557cef4257b8d64	-	TOKO-TOOLING.md
+file	1622bdf404879d8611bb13bb9d019c85ffefb0ba8e7e50c1437f302817cedc57	-	TOKO-TOOLING.md
 file	63d84bafd72c8e09a4f63e53f3da8b90c59c240e95a7e6cf2804f65fa2fceab2	-	LICENSE.md
 file	0ae38d62c728fb06f1a2dd2325f99f2277bfdb0cd48ac6df49d4120c0bfe88bd	-	CONTRIBUTING.md
 file	e5be6f538ee619be119aef9b3fca9d156f35c08732d9775e4e2efd698db8cbd7	-	vendor/toko-tooling/make/consumer.mk

@@ -113,7 +113,12 @@ async fn scenario(dimension: &str) {
     assert_eq!(before.usage.2, first_bytes);
     assert_eq!(before.account_replays, (1, 0));
     let (sample, request_bytes) = receiver_support::measure(pic, full, candidate, &other).await;
-    assert_eq!(sample.result, Err(Refusal::Other), "{dimension}");
+    let refusal = if dimension == "bytes" {
+        Refusal::Other
+    } else {
+        Refusal::Capacity
+    };
+    assert_eq!(sample.result, Err(refusal), "{dimension}");
     let after = receiver::observe(pic, full).await;
     assert_eq!(after.usage, before.usage);
     assert_eq!(after.logins, before.logins);
@@ -151,7 +156,7 @@ async fn scenario(dimension: &str) {
             )
             .await
             .unwrap(),
-            Err(Refusal::Other)
+            Err(Refusal::Capacity)
         );
         let cross = receiver::observe(pic, full).await;
         assert_eq!(cross.usage, before.usage);
@@ -185,7 +190,7 @@ async fn scenario(dimension: &str) {
             receiver::control(pic, full, candidate, &other)
                 .await
                 .unwrap(),
-            Err(Refusal::Other)
+            Err(Refusal::Capacity)
         );
         let retained = receiver::observe(pic, full).await;
         assert_eq!(retained.usage, logged_out.usage);

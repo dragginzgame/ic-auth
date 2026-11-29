@@ -435,9 +435,9 @@ dependencies = [
 
 [[package]]
 name = "curve25519-dalek"
-version = "5.0.0"
+version = "5.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b5eed333089e2e1c1ac8c6c0398e5e2497b4c9926ca6d0365ed1e099afa5bc23"
+checksum = "94c1aa5a9b7626ed65ac0cf5ea9d4f1547af89017fbac20bd4de40022fff516f"
 dependencies = [
  "cfg-if",
  "cpufeatures 0.3.1",
@@ -986,7 +986,7 @@ dependencies = [
 
 [[package]]
 name = "ic-auth"
-version = "0.55.0"
+version = "0.55.1"
 dependencies = [
  "ic-auth-protocol-types",
  "ic-platform",
@@ -1056,7 +1056,7 @@ dependencies = [
 
 [[package]]
 name = "ic-auth-wire"
-version = "0.53.0"
+version = "0.53.1"
 dependencies = [
  "ic-auth-protocol-types",
  "ic-wire",
@@ -1165,9 +1165,9 @@ dependencies = [
 
 [[package]]
 name = "ic-platform-macros"
-version = "0.23.28"
+version = "0.23.29"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5b383f7936bcc264a763f207d3cc74ee59418417fe32e232a928870d1b5ce85d"
+checksum = "12d10d250b16fa9d86e04ae1d92e1ca342d7b02b1d91f42a4ef1ce813c99baec"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -1176,9 +1176,9 @@ dependencies = [
 
 [[package]]
 name = "ic-platform-runtime"
-version = "0.23.28"
+version = "0.23.29"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "551f3e159be2a705e5582a9f16fa097b836d3537972ab310e797d633a693c47d"
+checksum = "c189d24f34216d93c5acf8bcd3c28dc7dc6046d704bf538b461c19569450d2f7"
 dependencies = [
  "ic-platform-macros",
  "ic-platform-runtime-guard",
@@ -1187,9 +1187,9 @@ dependencies = [
 
 [[package]]
 name = "ic-platform-runtime-guard"
-version = "0.23.28"
+version = "0.23.29"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "36b681d1078a9cd00a34a7573a7535864acdc38cf3c956e94f6575d58f987121"
+checksum = "0ae1ae4f87f7c5aaf42ec2272cf37f2a00c037d965662a89db498a797106466a"
 
 [[package]]
 name = "ic-platform-types"
@@ -1217,9 +1217,9 @@ dependencies = [
 
 [[package]]
 name = "ic-testkit"
-version = "0.110.6"
+version = "0.110.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "28d177dc996b7c6291506e41e3a648e1e517e445e8d9ec693a4968a97a3786c8"
+checksum = "5463264da5b8f41e3074e337f995348e08e2d450a380538cd6d75e7e96925167"
 dependencies = [
  "pocket-ic",
 ]
@@ -1257,9 +1257,9 @@ dependencies = [
 
 [[package]]
 name = "ic-wire"
-version = "0.34.0"
+version = "0.34.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "44d006cdf1ce2779bd5643d9febb42164061e6aa066dc44ffb08d8d8800bec74"
+checksum = "2261f18f584f00b1e9bdb2ea75f5317417c7072ef102d32de377dd0a5b448c5d"
 dependencies = [
  "bytemuck",
  "ic-platform-types",
@@ -1272,9 +1272,9 @@ dependencies = [
 
 [[package]]
 name = "ic-wire-derive"
-version = "0.34.0"
+version = "0.34.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "addc9e28e21dca2dabda96b93ec39d8fcebc38c4b37524b6a4949e7827573bb1"
+checksum = "5d500cd97dfef13cc3571d26b2b01739e6f483c39264c733cfd25c8d6fa3a238"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -1424,9 +1424,9 @@ dependencies = [
 
 [[package]]
 name = "ipnet"
-version = "2.12.2"
+version = "2.12.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "791930b43c0d5973160d90a8f3894509f2b273430f5c5c73b668636d0287c5c0"
+checksum = "007d6e6b91097094791302ccc6cd0588e0700ddac5c6829035bcd71eff4dc433"
 
 [[package]]
 name = "itoa"
@@ -2770,9 +2770,9 @@ dependencies = [
 
 [[package]]
 name = "toko-tooling"
-version = "0.46.9"
+version = "0.46.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "42cc531ac13934abd2fff578d828bc36166edda0612dc9c6e5fdcbf8af1e6257"
+checksum = "695c663167c3cc8fcf8bb3dacb431899ccb9bfe685c67474b1a5f3dd827eb606"
 
 [[package]]
 name = "tower"

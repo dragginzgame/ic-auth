@@ -11,6 +11,7 @@ mod mixed_costs;
 mod population_costs;
 mod receiver;
 mod receiver_support;
+mod receiver_upgrade_capacity;
 mod renewal_costs;
 
 use super::support;

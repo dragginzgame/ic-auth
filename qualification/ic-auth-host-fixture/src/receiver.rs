@@ -75,7 +75,7 @@ pub enum Outcome {
     Revoked(u64),
     /// Unknown caller remains unconfirmed through a temporary denial.
     Unconfirmed(u64),
-    /// Removed sessions, replays and unknown denials, respectively.
+    /// Removed sessions, replays, unknown denials and device slots, respectively.
     Pruned(u32, u32, u32, u32),
     /// A guarded application write for the registered user identified by the session.
     AuthorizedUser([u8; 16]),
@@ -103,6 +103,8 @@ pub enum Refusal {
     Unavailable,
     /// Other ordinary refusal.
     Other,
+    /// A physical capacity ceiling refused admission.
+    Capacity,
 }
 
 ///
@@ -131,6 +133,8 @@ pub struct Observation {
     pub revoked: Option<bool>,
     /// Committed protected application projections.
     pub application_writes: u32,
+    /// Receiver checkpoint image bytes observed before successful reopen.
+    pub checkpoint_bytes: u64,
 }
 
 /// Qualification-only synchronous cost observation, outside product Wire contracts.

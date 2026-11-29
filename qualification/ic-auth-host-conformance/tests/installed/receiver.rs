@@ -27,7 +27,11 @@ pub(super) fn vectors() -> BTreeMap<String, Vec<u8>> {
         .unwrap();
     let (bytes, _) =
         ic_host_artifacts::read(file, ic_host_artifacts::Length::AtMost(65_536)).unwrap();
-    std::str::from_utf8(&bytes)
+    parse_vectors(&bytes)
+}
+
+pub(super) fn parse_vectors(bytes: &[u8]) -> BTreeMap<String, Vec<u8>> {
+    std::str::from_utf8(bytes)
         .unwrap()
         .lines()
         .map(|line| {
@@ -106,8 +110,12 @@ pub(super) async fn observe(pic: &PocketIc, id: CanisterId) -> Observation {
 }
 
 pub(super) async fn time(pic: &PocketIc, seconds: u64) {
+    time_ms(pic, seconds * 1_000).await;
+}
+
+pub(super) async fn time_ms(pic: &PocketIc, millis: u64) {
     pic.set_time(Time::from_nanos_since_unix_epoch(
-        TIME_ORIGIN_NS + seconds * 1_000_000_000,
+        TIME_ORIGIN_NS + millis * 1_000_000,
     ))
     .await;
 }

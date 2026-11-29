@@ -2,6 +2,16 @@
 
 The `auth` group covers `ic-auth`. Its separate ledger follows [0.48.7](../history.md#0487---2026-11-19).
 
+## [0.55.1] - 2026-11-29
+
+### 🎯 Qualification
+
+- Verify that an installed receiver restores 10,000 protected login slots across upgrade and admits an extra account after bounded slot reclamation. [#21 — Qualify receiver upgrade and slot reclamation with 10,000 protected logins](https://github.com/dragginzgame/ic-auth/issues/21)
+
+### 🔧 Changed
+
+- Update the locked IC Platform Runtime to 0.23.29 and curve25519-dalek to 5.1.0.
+
 ## [0.55.0] - 2026-11-28
 
 ### ⚠️ Breaking changes

@@ -72,6 +72,10 @@ pub(crate) async fn start() -> PocketIc {
 }
 
 pub(crate) fn builder() -> PocketIcBuilder {
+    server_builder().with_nns_subnet()
+}
+
+pub(crate) fn server_builder() -> PocketIcBuilder {
     PocketIcBuilder::new()
         .with_server_url(
             std::env::var("POCKET_IC_SERVER_URL")
@@ -80,7 +84,6 @@ pub(crate) fn builder() -> PocketIcBuilder {
                 .unwrap(),
         )
         .with_max_request_time_ms(Some(30_000))
-        .with_nns_subnet()
 }
 
 pub(crate) async fn install(pic: &PocketIc, wasm: &[u8]) -> CanisterId {

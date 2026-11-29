@@ -10,7 +10,7 @@ use ic_auth_host_fixture::{
 };
 use ic_testkit::pocket_ic::{CanisterId, RejectResponse, nonblocking::PocketIc};
 
-async fn configure(
+pub(super) async fn configure(
     pic: &PocketIc,
     authority: CanisterId,
     caller: CanisterId,
@@ -273,7 +273,7 @@ async fn stable_auth_upgrade_and_failed_reopen_preserve_session_logout_and_certi
         control(&pic, id, second_caller, &second_login)
             .await
             .unwrap(),
-        Err(Refusal::Other)
+        Err(Refusal::Capacity)
     );
     let before = observe(&pic, id).await;
     let err = pic
