@@ -263,9 +263,11 @@ mod tests {
     #[test]
     fn prior_format_digests_are_refused_before_payload_decoding() {
         let key = "auth.checkpoint.v1";
-        const ISSUER: &str = "ic-auth.issuer.checkpoint.postcard.v1";
-        const RECEIVER: &str = "ic-auth.checkpoint.receiver.postcard.v1";
+        const ISSUER: &str = "ic-auth.issuer.checkpoint.postcard.claims.v1";
+        const RECEIVER: &str = "ic-auth.checkpoint.receiver.postcard.claims.v1";
         for (legacy, current, version_bound) in [
+            ("ic-auth.issuer.checkpoint.postcard.v1", ISSUER, true),
+            ("ic-auth.checkpoint.receiver.postcard.v1", RECEIVER, true),
             ("ic-auth.issuer.checkpoint.sparse.v1", ISSUER, true),
             ("ic-auth.checkpoint.receiver.sparse.v1", RECEIVER, true),
             ("ic-auth.issuer.checkpoint.v1", ISSUER, true),

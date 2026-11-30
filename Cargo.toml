@@ -14,7 +14,7 @@ ic-auth-protocol-types = { version = "0.44.3", path = "crates/ic-auth-protocol-t
 ic-platform = { version = "0.35.1", default-features = false }
 ic-platform-types = { version = "0.21.6", default-features = false }
 ic-storage = "0.80.0"
-ic-wire = "0.34.1"
+ic-wire = "0.34.2"
 postcard = { version = "1.2.0", default-features = false, features = ["alloc"] }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_bytes = "0.11.19"

@@ -77,7 +77,16 @@ A request may name an issuer/key as a lookup hint; it cannot install authority, 
 
 ### Canonical bytes and request identity
 
-Preserve claims schema 2 and the exact domain IC-AUTH-PORTABLE-CREDENTIAL followed by a zero byte. Preserve field order: schema, mechanism, network, application, issuer, key binding, browser key, account subject, slot, device generation, login start, login deadline, issuance, admission expiry, nonce, grants. Fixed-width integers use big-endian encoding; existing length/count prefixes and principal/label encodings remain unchanged. Schema 3 adds a four-byte big-endian length and up to 4096 opaque extension bytes immediately after the account subject. Issuers use schema 2 for an absent extension and schema 3 for a present extension, including an empty one. Both proof mechanisms cover the complete record.
+Portable claims begin with the ASCII domain `IC-AUTH-PORTABLE-CREDENTIAL-V1`
+followed by a zero byte. The remaining fields are mechanism, network,
+application, issuer, key binding, browser key, account subject, optional
+extension, slot, device generation, login start, login deadline, issuance,
+admission expiry, nonce and grants. Mechanism byte `0` selects certified claims
+and `1` identifies Ed25519 claims. The extension tag is `0` for absence or `1`
+followed by a big-endian u32 length and up to 4096 opaque bytes. A present empty
+extension signs the tag and a zero length. Fixed-width integers use big-endian
+encoding and principal, label and list lengths use u32. Both proof mechanisms
+cover the complete record. The decoder refuses both retired claims layouts.
 
 Roles and signed scopes must arrive strictly ordered and unique. Reject noncanonical signed inputs; do not sort them into validity. Preserve all other current signed domains used by delegation/certificate helpers.
 

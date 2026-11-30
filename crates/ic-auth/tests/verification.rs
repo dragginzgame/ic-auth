@@ -1,4 +1,4 @@
-//! Proof acceptance uses the fixed reference OpenSSL vector, not a Rust signer.
+//! Proof acceptance uses frozen independent OpenSSL vectors.
 #![cfg(feature = "ed25519-verification")]
 
 use ic_auth::{
@@ -14,7 +14,11 @@ use ic_auth_protocol_types::{
 };
 
 fn fixture(name: &str) -> Vec<u8> {
-    let (_, hex) = include_str!("fixtures/ed25519.tsv")
+    fixture_in(include_str!("fixtures/ed25519.tsv"), name)
+}
+
+fn fixture_in(records: &str, name: &str) -> Vec<u8> {
+    let (_, hex) = records
         .lines()
         .filter_map(|line| line.split_once('\t'))
         .find(|(key, _)| *key == name)
@@ -105,7 +109,7 @@ fn check_context(change: impl FnOnce(&mut VerificationContext<'_>), expected: C)
 }
 
 #[test]
-fn frozen_reference_signature_authenticates_exact_claims_and_caller() {
+fn frozen_v1_signature_authenticates_exact_claims_and_caller() {
     let audience = audience();
     let grants = grants();
     let context = host(&audience, &grants);
@@ -128,6 +132,35 @@ fn frozen_reference_signature_authenticates_exact_claims_and_caller() {
     assert_eq!(encode_claims(result.claims()).unwrap(), fixture("claims"));
     assert_eq!(allowance.available(), 8);
     assert_eq!(allowance.observed_at_ns(), 25);
+}
+
+#[test]
+fn retired_claims_and_signatures_cannot_authenticate_v1() {
+    let audience = audience();
+    let grants = grants();
+    let context = host(&audience, &grants);
+    let key = key();
+    let retired = include_str!("fixtures/retired-claims.tsv");
+    for (schema, current) in [
+        (2, fixture("claims")),
+        (
+            3,
+            fixture_in(include_str!("fixtures/memory.tsv"), "registered-claims"),
+        ),
+    ] {
+        let old_claims = fixture_in(retired, &format!("schema-{schema}-claims"));
+        let signature = fixture_in(retired, &format!("schema-{schema}-signature"));
+        let mut allowance = budget();
+        assert_eq!(
+            verify_ed25519(&old_claims, &signature, &context, &key, &mut allowance),
+            Err(E::Encoding(ClaimsError::WrongDomain))
+        );
+        assert_eq!(allowance, budget());
+        assert_eq!(
+            verify_ed25519(&current, &signature, &context, &key, &mut allowance),
+            Err(E::InvalidSignature)
+        );
+    }
 }
 
 #[test]

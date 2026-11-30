@@ -6,9 +6,12 @@ use ic_auth_protocol_types::{
 };
 
 fn fixture() -> Vec<u8> {
-    let text = include_str!("fixtures/claims-v2.hex").trim();
-    assert_eq!(text.len(), 500);
-    text.as_bytes()
+    hex(include_str!("fixtures/claims-v1.hex").trim())
+}
+
+fn hex(value: &str) -> Vec<u8> {
+    value
+        .as_bytes()
         .as_chunks::<2>()
         .0
         .iter()
@@ -59,10 +62,10 @@ fn fixed_bytes_and_digest_bind_both_mechanism_tags() {
         .collect();
     assert_eq!(
         digest,
-        "e0d179c866e21b8009fa5dba6bcf85ccc99065f83f141d9e9c2aeb2bc61a2e9d"
+        "b1f6af717695c72d84ad3b356437cae56730040512ccbda9e6668fcfe5b5a6d0"
     );
     let mut certified_bytes = expected;
-    certified_bytes[30] = 0;
+    certified_bytes[31] = 0;
     let mut certified = value;
     certified.mechanism = PortableMechanism::Certified;
     assert_eq!(encode_claims(&certified).unwrap(), certified_bytes);
@@ -107,13 +110,12 @@ fn every_truncation_and_retired_or_unknown_domain_refuses() {
             "prefix {end}"
         );
     }
-    for offset in [0, 25, 26, 27, 28, 29, 30] {
+    for offset in [0, 25, 26, 27, 28, 29, 30, 31] {
         let mut changed = bytes.clone();
         changed[offset] = 255;
         assert_eq!(decode_claims(&changed), Err(E::WrongDomain));
     }
-    let mut retired = bytes.clone();
-    retired[29] = 1;
+    let retired = hex(include_str!("fixtures/claims-v2.hex").trim());
     assert_eq!(decode_claims(&retired), Err(E::WrongDomain));
     let mut trailing = bytes;
     trailing.push(0);
@@ -122,20 +124,20 @@ fn every_truncation_and_retired_or_unknown_domain_refuses() {
 
 #[test]
 fn length_count_and_byte_budgets_are_admitted_before_allocation() {
-    for offset in [95, 164, 226, 230, 238, 242] {
+    for offset in [96, 165, 228, 232, 240, 244] {
         let mut bytes = fixture();
         bytes[offset..offset + 4].copy_from_slice(&u32::MAX.to_be_bytes());
         assert_eq!(decode_claims(&bytes), Err(E::InvalidShape));
     }
-    for offset in [226, 230, 238, 242] {
+    for offset in [228, 232, 240, 244] {
         let mut bytes = fixture();
         bytes[offset..offset + 4].fill(0);
         assert_eq!(decode_claims(&bytes), Err(E::InvalidShape));
     }
     assert_eq!(decode_claims(&vec![0; 65536]), Err(E::WrongDomain));
     assert_eq!(decode_claims(&vec![0; 65537]), Err(E::TooLarge));
-    let mut grants_at_limit = fixture()[..226].to_vec();
-    grants_at_limit.resize(226 + 4096, 0);
+    let mut grants_at_limit = fixture()[..228].to_vec();
+    grants_at_limit.resize(228 + 4096, 0);
     assert_eq!(decode_claims(&grants_at_limit), Err(E::InvalidShape));
     grants_at_limit.push(0);
     assert_eq!(decode_claims(&grants_at_limit), Err(E::TooLarge));
@@ -143,7 +145,7 @@ fn length_count_and_byte_budgets_are_admitted_before_allocation() {
 
 #[test]
 fn invalid_labels_and_noncanonical_order_are_never_repaired() {
-    for offset in [234, 246] {
+    for offset in [236, 248] {
         for byte in [255, b'A', b' '] {
             let mut bytes = fixture();
             bytes[offset] = byte;
@@ -153,14 +155,14 @@ fn invalid_labels_and_noncanonical_order_are_never_repaired() {
     // Independent payload spelling: replace the one-scope list with two labels.
     for second in [b"read", b"aaaa"] {
         let mut bytes = fixture();
-        bytes[238..242].copy_from_slice(&2_u32.to_be_bytes());
+        bytes[240..244].copy_from_slice(&2_u32.to_be_bytes());
         bytes.extend_from_slice(&4_u32.to_be_bytes());
         bytes.extend_from_slice(second);
         assert_eq!(decode_claims(&bytes), Err(E::NonCanonicalScopes));
     }
     let mut two_roles = fixture();
-    two_roles[226..230].copy_from_slice(&2_u32.to_be_bytes());
-    two_roles.extend_from_slice(&fixture()[230..]);
+    two_roles[228..232].copy_from_slice(&2_u32.to_be_bytes());
+    two_roles.extend_from_slice(&fixture()[232..]);
     assert_eq!(decode_claims(&two_roles), Err(E::NonCanonicalRoles));
     for scopes in [["write", "read"], ["read", "read"]] {
         let mut value = sample();
@@ -187,13 +189,13 @@ fn device_subject_and_error_order_remain_structural() {
         Err(E::InvalidGrantCount { found: 0 })
     );
     let mut bytes = fixture();
-    bytes[169] = 8;
+    bytes[171] = 8;
     assert_eq!(decode_claims(&bytes), Err(E::InvalidShape));
-    bytes[169] = 7;
-    bytes[170..178].fill(0);
+    bytes[171] = 7;
+    bytes[172..180].fill(0);
     assert_eq!(decode_claims(&bytes), Err(E::InvalidShape));
-    bytes[170..178].fill(255);
-    bytes[168] = 4;
+    bytes[172..180].fill(255);
+    bytes[169] = 4;
     assert_eq!(decode_claims(&bytes), Err(E::AnonymousSubject));
 }
 
@@ -219,7 +221,7 @@ fn empty_and_full_principals_and_untrusted_time_are_not_authority_checks() {
     let mut anonymous_issuer = sample();
     anonymous_issuer.issuer = Principal::anonymous();
     assert!(encode_claims(&anonymous_issuer).is_ok());
-    for offset in [95, 164] {
+    for offset in [96, 165] {
         let mut bytes = fixture();
         bytes[offset..offset + 4].copy_from_slice(&30_u32.to_be_bytes());
         assert_eq!(decode_claims(&bytes), Err(E::InvalidShape));
@@ -239,10 +241,10 @@ fn maximum_grants_fit_and_the_33rd_entry_refuses_before_its_payload() {
             })
             .collect();
         let bytes = encode_claims(&value).unwrap();
-        assert_eq!(bytes.len(), 226 + 4 + roles * 72 + 32 * 68);
+        assert_eq!(bytes.len(), 228 + 4 + roles * 72 + 32 * 68);
         assert_eq!(decode_claims(&bytes).unwrap(), value);
         if roles == 16 {
-            assert_eq!(bytes.len() - 226, 3332);
+            assert_eq!(bytes.len() - 228, 3332);
             let count = bytes.len() - 2 * 68 - 4;
             let mut missing_payload = bytes[..count + 4].to_vec();
             missing_payload[count..].copy_from_slice(&3_u32.to_be_bytes());
@@ -296,23 +298,32 @@ fn accepted_mutations_have_no_alternate_encoding() {
 
 #[test]
 fn application_extension_presence_length_and_bytes_are_signed() {
+    const TAG: usize = 170;
     let mut claims = sample();
     let original = claims_hash(&claims).unwrap();
+    let mut invalid = fixture();
+    invalid[TAG] = 2;
+    assert_eq!(decode_claims(&invalid), Err(E::InvalidShape));
+
     claims.ext = Some(Vec::new());
     let empty = claims_hash(&claims).unwrap();
     assert_ne!(original, empty);
-    assert_eq!(
-        decode_claims(&encode_claims(&claims).unwrap()).unwrap().ext,
-        Some(Vec::new())
-    );
+    let mut expected = fixture();
+    expected.splice(TAG..=TAG, [1, 0, 0, 0, 0]);
+    assert_eq!(encode_claims(&claims).unwrap(), expected);
+    assert_eq!(decode_claims(&expected).unwrap(), claims);
+    for end in TAG + 1..TAG + 5 {
+        assert_eq!(decode_claims(&expected[..end]), Err(E::Truncated));
+    }
 
     claims.ext = Some(vec![0x80; 4096]);
     let mut bytes = encode_claims(&claims).unwrap();
     assert_eq!(decode_claims(&bytes).unwrap(), claims);
-    let start = bytes.windows(32).position(|w| w == [0x80; 32]).unwrap();
-    assert_eq!(&bytes[start - 4..start], &4096u32.to_be_bytes());
-    bytes[start - 4..start].copy_from_slice(&4097u32.to_be_bytes());
-    assert!(decode_claims(&bytes).is_err());
+    assert_eq!(&bytes[TAG..TAG + 5], &[1, 0, 0, 16, 0]);
+    assert_eq!(&bytes[TAG + 5..TAG + 5 + 4096], &[0x80; 4096]);
+    assert_eq!(decode_claims(&bytes[..TAG + 5 + 4095]), Err(E::Truncated));
+    bytes[TAG + 1..TAG + 5].copy_from_slice(&4097u32.to_be_bytes());
+    assert_eq!(decode_claims(&bytes), Err(E::InvalidShape));
     claims.ext.as_mut().unwrap().push(0);
     assert_eq!(encode_claims(&claims), Err(E::TooLarge));
     assert_eq!(claims_hash(&claims), Err(E::TooLarge));

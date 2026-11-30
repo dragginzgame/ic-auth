@@ -12,7 +12,7 @@ use sha2::{Digest, Sha256};
 const MAX_PAYLOAD: usize = 128 * 1024 * 1024;
 const CHUNK_ROWS: usize = 256;
 const MAX_CHUNK_BYTES: usize = 2 * 1024 * 1024;
-const CHECKPOINT_DOMAIN: &[u8] = b"ic-auth.checkpoint.receiver.postcard.v1";
+const CHECKPOINT_DOMAIN: &[u8] = b"ic-auth.checkpoint.receiver.postcard.claims.v1";
 
 // Bound the caller key, retained login fields and session option tag, including
 // worst-case principal lengths and varints. Session and replay bodies are

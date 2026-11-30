@@ -30,9 +30,9 @@ for (const [name, seed, issuer, slot, generation, issued, expires, nonce] of [
   ) });
   const der = createPublicKey(privateKey).export({ format: 'der', type: 'spki' });
   const binding = (issuer === 2 ? original : other).get('certificate_hash');
-  const claims = cat(text('IC-AUTH-PORTABLE-CREDENTIAL\0'), Buffer.from([0, 2, 0]),
+  const claims = cat(text('IC-AUTH-PORTABLE-CREDENTIAL-V1\0'), Buffer.of(0),
     rep(3), rep(4), sized(rep(issuer, 10)), binding, der.subarray(-32),
-    sized(rep(5, 10)), Buffer.of(slot), u64(generation), u64(100), u64(190),
+    sized(rep(5, 10)), Buffer.of(0, slot), u64(generation), u64(100), u64(190),
     u64(issued), u64(expires), rep(nonce, 16), grants);
   const caller = cat(createHash('sha224').update(der).digest(), Buffer.of(2));
   if (name === 'initial') {

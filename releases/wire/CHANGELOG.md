@@ -2,6 +2,12 @@
 
 The `wire` group covers `ic-auth-wire`. Its separate ledger follows [0.45.0](../history.md#0485---2026-11-19).
 
+## [0.53.2] - 2026-11-30
+
+### 🔧 Changed
+
+- Re-export IC Wire 0.34.2 and regenerate the private browser runtime with more precise short-frame and trailing-byte diagnostics. Auth method IDs and transport layouts are unchanged.
+
 ## [0.53.1] - 2026-11-29
 
 ### 🔧 Changed

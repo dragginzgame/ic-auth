@@ -1,4 +1,4 @@
-//! Bounded schema-2 and schema-3 signed bytes. Decode, encode and hashing grant no authority.
+//! Bounded v1 signed bytes. Decode, encode and hashing grant no authority.
 //!
 //! Only the current fresh-credential format is supported. Signed labels remain
 //! in supplied order; unlike unsigned session requests, they are never sorted.
@@ -9,9 +9,7 @@ use ic_auth_protocol_types::{
 use sha2::{Digest, Sha256};
 use std::{error::Error, fmt};
 
-const DOMAIN: &[u8] = b"IC-AUTH-PORTABLE-CREDENTIAL\0";
-const SCHEMA: u16 = 2;
-const EXTENDED_SCHEMA: u16 = 3;
+const DOMAIN: &[u8] = b"IC-AUTH-PORTABLE-CREDENTIAL-V1\0";
 const MAX_ROLES: usize = 16;
 const MAX_SCOPES_PER_ROLE: usize = 32;
 const MAX_SCOPE_ENTRIES: usize = 32;
@@ -27,9 +25,10 @@ const _: () = assert!(
     4 + MAX_ROLES * (8 + MAX_LABEL_BYTES) + MAX_SCOPE_ENTRIES * (4 + MAX_LABEL_BYTES)
         <= MAX_GRANT_BYTES
 );
-// The schema-2 prefix is at most 282 bytes with two maximum-length principals.
+// The fixed fields, including the extension tag and two maximum-length principals,
+// occupy at most 284 bytes before accounting for the extension payload and grants.
 const _: () = assert!(
-    282 + 4 + ic_auth_protocol_types::MAX_TOKEN_EXT_BYTES + MAX_GRANT_BYTES <= MAX_CLAIMS_BYTES
+    284 + 4 + ic_auth_protocol_types::MAX_TOKEN_EXT_BYTES + MAX_GRANT_BYTES <= MAX_CLAIMS_BYTES
 );
 
 ///
@@ -44,7 +43,7 @@ pub enum ClaimsError {
     TooLarge,
     /// A required field is incomplete.
     Truncated,
-    /// Domain, schema or mechanism is unsupported; no legacy fallback is tried.
+    /// Domain or mechanism is unsupported.
     WrongDomain,
     /// Data follows the complete record.
     TrailingBytes,
@@ -80,7 +79,7 @@ impl fmt::Display for ClaimsError {
         let message = match self {
             Self::TooLarge => "claims exceed their byte bound",
             Self::Truncated => "truncated claims",
-            Self::WrongDomain => "unsupported claims domain, schema or mechanism",
+            Self::WrongDomain => "unsupported claims domain or mechanism",
             Self::TrailingBytes => "trailing claims bytes",
             Self::InvalidShape => "invalid claims structure",
             Self::AnonymousSubject => "anonymous account subject",
@@ -180,12 +179,6 @@ pub fn claims_hash(claims: &PortableClaims) -> Result<[u8; 32], ClaimsError> {
 // Callers validate first; all casts are bounded by that admission or Principal.
 fn write_fields(claims: &PortableClaims, mut emit: impl FnMut(&[u8])) {
     emit(DOMAIN);
-    let schema = if claims.ext.is_some() {
-        EXTENDED_SCHEMA
-    } else {
-        SCHEMA
-    };
-    emit(&schema.to_be_bytes());
     emit(&[match claims.mechanism {
         PortableMechanism::Certified => 0,
         PortableMechanism::Ed25519 => 1,
@@ -198,6 +191,7 @@ fn write_fields(claims: &PortableClaims, mut emit: impl FnMut(&[u8])) {
     emit(&claims.browser_public_key);
     emit(&(u32::from(claims.account_subject.len())).to_be_bytes());
     emit(claims.account_subject.as_slice());
+    emit(&[u8::from(claims.ext.is_some())]);
     if let Some(ext) = &claims.ext {
         emit(&(ext.len() as u32).to_be_bytes());
         emit(ext);
@@ -243,10 +237,6 @@ pub fn decode_claims(bytes: &[u8]) -> Result<PortableClaims, ClaimsError> {
     if input.take(DOMAIN.len())? != DOMAIN {
         return Err(ClaimsError::WrongDomain);
     }
-    let schema = u16::from_be_bytes(input.fixed()?);
-    if !matches!(schema, SCHEMA | EXTENDED_SCHEMA) {
-        return Err(ClaimsError::WrongDomain);
-    }
     let mechanism = match input.fixed()? {
         [0] => PortableMechanism::Certified,
         [1] => PortableMechanism::Ed25519,
@@ -260,11 +250,13 @@ pub fn decode_claims(bytes: &[u8]) -> Result<PortableClaims, ClaimsError> {
     let key_binding_id = input.fixed()?;
     let browser_public_key = input.fixed()?;
     let account_subject = input.principal()?;
-    let ext = if schema == EXTENDED_SCHEMA {
-        let len = input.size(0, ic_auth_protocol_types::MAX_TOKEN_EXT_BYTES)?;
-        Some(input.take(len)?.to_vec())
-    } else {
-        None
+    let ext = match input.fixed()? {
+        [0] => None,
+        [1] => {
+            let len = input.size(0, ic_auth_protocol_types::MAX_TOKEN_EXT_BYTES)?;
+            Some(input.take(len)?.to_vec())
+        }
+        _ => return Err(ClaimsError::InvalidShape),
     };
     let [device_slot] = input.fixed()?;
     let device_generation = u64::from_be_bytes(input.fixed()?);

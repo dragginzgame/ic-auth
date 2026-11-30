@@ -226,6 +226,7 @@ async fn wide_scope_cost_observations() {
         ..ic_auth_host_fixture::receiver::REQUEST
     };
     assert!(ic_auth_host_fixture::codec::encoded_len(&command, encoding, original_nodes).is_err());
+    // The v1 claims prefix and absent-extension tag add two bytes to the frame.
     assert_eq!(
         ic_auth_host_fixture::codec::encoded_len(
             &command,
@@ -233,7 +234,7 @@ async fn wide_scope_cost_observations() {
             ic_auth_host_fixture::receiver::REQUEST
         )
         .unwrap(),
-        2559
+        2561
     );
     let wasm = wasm();
     println!(

@@ -1,8 +1,9 @@
 export declare const schemaFormat = "ic-wire-sparse-v1";
 export declare class WireError extends Error {
     readonly code: 'limit' | 'malformed' | 'identity' | 'value' | 'incompatible';
+    readonly reason?: 'short_header' | 'trailing_bytes' | undefined;
     name: string;
-    constructor(code: 'limit' | 'malformed' | 'identity' | 'value' | 'incompatible');
+    constructor(code: 'limit' | 'malformed' | 'identity' | 'value' | 'incompatible', reason?: 'short_header' | 'trailing_bytes' | undefined, message?: string);
 }
 type Field = {
     name: string;

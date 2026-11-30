@@ -6,6 +6,10 @@ SDK identities and HTTP certificate verification; consumers own endpoints, trust
 configuration, issuer response mapping and key custody. Product delivery/bundling
 and the complete browser lifecycle remain unqualified.
 
+The client carries signed claims as opaque Wire bytes. For the v1 claims cut,
+coordinate the issuer and receiver update and start a fresh login with fresh
+credential evidence. See the [Auth transition requirements](../../docs/design/compatibility.md#portable-claims-v1-cut).
+
 ## Supported API
 
 Import from `@dragginzgame/ic-auth-client`:

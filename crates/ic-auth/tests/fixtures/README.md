@@ -22,39 +22,38 @@ Wire, proof-verification, session admission or storage qualification. The
 historical domain string is retained for compatibility; there is no Canic
 dependency. Original provenance and licensing remain at the repository root.
 
-## Schema-2 claims
+## V1 claims
 
-`claims-v2.hex` is the exact concatenation of the `VECTOR` string from
-`crates/ic-auth/tests/portable.rs` at the same pinned commit. Its decoded length
-is 250 bytes and SHA-256 is
-`e0d179c866e21b8009fa5dba6bcf85ccc99065f83f141d9e9c2aeb2bc61a2e9d`.
-The reference identifies this vector as assembled independently of its Rust
-encoder. It was extracted before the replacement codec was written and checked
-again using Perl `pack` and `Digest::SHA` against the documented field sequence.
-No Python tooling or reference implementation was imported.
+`claims-v1.hex` is independently assembled using Node buffers and the documented
+v1 field order. It reuses the semantic fields from the original structural vector.
+Its decoded length is 252 bytes and SHA-256 is
+`b1f6af717695c72d84ad3b356437cae56730040512ccbda9e6668fcfe5b5a6d0`.
 
 The fixture uses Ed25519 tag 1, network/application bytes `11`/`22` repeated
 32 times, one-byte issuer/subject `01`/`02`, key/browser bytes `33`/`44`, slot 0,
 generation 1, timestamps `0102030405060708`, `1112131415161718`,
 `2122232425262728`, `3132333435363738`, nonce `55` repeated 16 times and one
 `user` → `read` grant. All multibyte integers are big-endian. Counts and variable
-byte lengths are u32; the schema is u16; generation/timestamps are u64. The
-domain has its required trailing zero byte. The Certified vector differs only
-at mechanism offset 30, where the signed tag is 0.
+byte lengths are u32. Generation and timestamps are u64. The domain is the
+ASCII string `IC-AUTH-PORTABLE-CREDENTIAL-V1` with a trailing zero byte. The
+extension tag in this fixture is zero. Certified claims use the mechanism tag
+zero at offset 31.
 
 The deliberately inconsistent time window is accepted by the structural codec;
 it cannot pass time validation. These fixtures do not establish proof validity,
 browser caller binding, installed Wasm behavior or complete old/new interoperability.
 
+The retired `claims-v2.hex` preserves the exact `VECTOR` from
+`crates/ic-auth/tests/portable.rs` at the pinned legacy reference commit. Its
+250-byte record is used for rejection coverage. Original provenance is recorded
+in `reference.sha256`.
+
 ## Ed25519 verification
 
-`ed25519.tsv` retains the accepted public key, digest and signature from
-`crates/ic-auth/tests/portable_signature.rs` at the same reference commit.
-That source records independent Perl packing and OpenSSL signing, using the
-public test-only seed `00..1f`. The exact source hash is in `reference.sha256`.
-
-`../verify-ed25519-fixture.mjs` independently packs the schema-2 bytes and
-reproduces the reference signature with Node/OpenSSL. It also computes the
+`ed25519.tsv` freezes independently packed v1 claims, their digest and the
+Node/OpenSSL signature. `../verify-ed25519-fixture.mjs` uses the same public
+test-only seed `00..1f` as `crates/ic-auth/tests/portable_signature.rs` at the
+pinned legacy reference commit. It also computes the
 SHA-256 key binding, standard SHA-224 self-authenticating browser caller and
 wrong-message/noncanonical-scalar fixtures. Run:
 
@@ -74,6 +73,13 @@ The `--print` mode emits independently computed candidate TSV bytes for delibera
 fixture review. Ordinary tests only read fixed expected bytes. This establishes
 Ed25519/context acceptance, not session admission, issuer custody or certified/BLS
 verification. Original provenance and licensing remain at the repository root.
+
+`retired-claims.tsv` preserves the schema-2 claims and signature from `ed25519.tsv`
+and the schema-3 registered claims and signature from `memory.tsv` at IC Auth
+commit `2c3f4aebdc3a4c6d8a583abe3ebf3db5da35e3b3`. Node/OpenSSL verifies those
+historical signatures against their original bytes. Rust checks that the v1
+verifier rejects the old claims and rejects the signatures over the corresponding
+v1 claims.
 
 ## Root-delegation signing commitments
 
@@ -99,12 +105,13 @@ prove no root signature, grant authority, enrollment or session admission.
 
 ## Volatile receiver sequences
 
-`memory.tsv` extends the public Ed25519 test seed with nine independently packed
-schema-2 credentials and three extended schema-3 credentials, including a maximum-length extension. The registered
-issuance and renewal carry the opaque ID `ab` repeated 16 times after the subject and a four-byte extension length.
+`memory.tsv` extends the public Ed25519 test seed with twelve independently
+packed v1 credentials, including three with extensions and one maximum-length
+extension. The registered issuance and renewal carry the opaque ID `ab`
+repeated 16 times after the subject, presence tag and four-byte extension length.
 `../verify-memory-fixtures.mjs` uses Node/OpenSSL to verify
-all bytes and signatures; its initial case must equal the retained `ed25519.tsv`
-reference. Renewal preserves the browser/account/slot/generation and 10–100 ns
+all bytes and signatures. Its initial case must equal the frozen v1 `ed25519.tsv`
+record. Renewal preserves the browser/account/slot/generation and 10–100 ns
 login window. Replacement uses a different browser and higher slot generation;
 other cases test rebinding refusal and a fresh old-generation credential after
 replay pruning. The future case uses a different subject, login 110–200 ns and
@@ -112,7 +119,7 @@ proof 120–130 ns, demonstrating that temporary unknown denial through 101 ns
 cannot conclusively revoke unseen future credentials. `other-device` adds slot 1
 for the original issuer/subject; `other-issuer` keeps subject `02` and slot 0 but
 binds issuer `03`. Their distinct browser keys and nonces test independent device
-fences and issuer-qualified quotas without altering any earlier fixture bytes.
+fences and issuer-qualified quotas.
 Both issuers use the public fixture signing key under separate protected enrollment
 identities. These are new semantic
 test sequences, not copied legacy engine

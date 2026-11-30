@@ -1,5 +1,17 @@
 # Compatibility and acceptance
 
+## Portable claims v1 cut
+
+Auth 0.56.0 uses a new signing domain and one v1 claims layout.
+Both issuer and receiver refuse checkpoints from earlier Auth releases. Before
+switching, reconcile outstanding issuer operations and browser logout under the
+old contract and retain recovery evidence. Provision fresh Auth state for both
+owners and enroll the new receiver. Start fresh browser logins and obtain new
+credentials from the v1 issuer. Update signing and verification together.
+The outer Auth Wire frames and generated browser codecs still carry opaque claims.
+
+## Previous cuts
+
 Auth 0.55.0 uses Postcard for both owners’ private checkpoints and
 a new domain for renewal IDs. It refuses images sealed by 0.54.4 and earlier.
 Populated installations require fresh Auth state before adopting this cut.
@@ -25,7 +37,7 @@ method identities and layouts may evolve together with their current consumers.
 
 - Explicit current Wire identities/layouts, byte/allocation/node/depth admission,
   error projections and Rust/TypeScript interoperability; no historical parity gate.
-- Canonical signing domains and bytes, claims schemas 2 and 3, strict ordering and
+- Canonical signing domains and v1 claims bytes, strict ordering and
   rejection behavior. Never sort untrusted signed inputs into validity.
 - Credential grant bounds, browser-key/caller binding, scope narrowing, device
   fencing, protected authority generations and exclusive validity deadlines.

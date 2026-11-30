@@ -4,10 +4,12 @@
 export const schemaFormat = 'ic-wire-sparse-v1';
 export class WireError extends Error {
     code;
+    reason;
     name = 'WireError';
-    constructor(code) {
-        super(`wire ${code}`);
+    constructor(code, reason, message = `wire ${code}`) {
+        super(message);
         this.code = code;
+        this.reason = reason;
     }
 }
 const headerBytes = 11;
@@ -667,8 +669,10 @@ function decodePayload(bytes, schema, types, checks, nodes, depth, frameId) {
             return fail('identity');
         const budget = new Budget(nodes, depth);
         const value = read(schema, input, budget, 1, types, checks);
-        if (input.offset !== bytes.length)
-            return fail('malformed');
+        if (input.offset !== bytes.length) {
+            const extra = bytes.length - input.offset;
+            throw new WireError('malformed', 'trailing_bytes', `${extra} trailing byte${extra === 1 ? '' : 's'} after the decoded value.`);
+        }
         if (budget.incompatible !== 0)
             return fail('incompatible');
         return value;
@@ -725,8 +729,10 @@ export function createCodec(metadata, registry = {}, checks = {}) {
             return fail('value');
         if (bytes.length > (direction ? meta.responseBytes : meta.requestBytes))
             return fail('limit');
-        if (bytes.length < headerBytes)
-            return fail('malformed');
+        if (bytes.length < headerBytes) {
+            const frame = direction === 0 ? 'Request' : 'Response';
+            throw new WireError('malformed', 'short_header', `${frame} frame is too short (expected at least ${headerBytes} bytes, received ${bytes.length}).`);
+        }
         if (bytes[0] !== 73 || bytes[1] !== 87 || bytes[10] !== direction)
             return fail('identity');
         return decodePayload(bytes, direction ? response : request, types, checks, direction ? meta.responseNodes : meta.requestNodes, direction ? meta.responseDepth : meta.requestDepth, id);

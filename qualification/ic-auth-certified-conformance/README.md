@@ -78,7 +78,7 @@ Installed-host qualification remains outstanding.
 `tests/certified.rs` composes the real root and issuer cryptographic boundaries
 with common claims policy and shared-budget charging. Its positive
 `fixtures/certified.tsv` is generated independently by the same OpenSSL script's
-`--certified` profile: it uses an actual seed digest, canonical schema-2 claims,
+`--certified` profile: it uses an actual seed digest, canonical v1 claims,
 caller DER/SHA-224 identity and independently signed ECDSA/Ed25519 digests.
 The script's default check verifies frozen signatures; `--generate --certified`
 explicitly replaces only this profile's fixture. Run the non-generating check:
@@ -93,6 +93,11 @@ come from Auth encoding. Negative policy tests may decode and modify retained
 claims to isolate rejection stages, without treating those unsigned mutations as
 valid crypto fixtures. `support/root.rs` shares only reconstruction of retained
 root fixture data between root and complete-proof tests.
+
+`certified-retired.tsv` retains the schema-2 claims and digest from `certified.tsv`
+at IC Auth commit `2c3f4aebdc3a4c6d8a583abe3ebf3db5da35e3b3`. A witness built
+for that digest exercises refusal of the retired claims and of the witness over
+the corresponding v1 bytes.
 
 Run `make qualify-certified qualify-shared-verification`. Seven complete-proof
 cases cover acceptance, exact budgets, uncharged policy/binding refusals, retained

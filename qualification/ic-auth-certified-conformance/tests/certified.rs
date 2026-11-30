@@ -22,7 +22,7 @@ fn lease(name: &str) -> ic_storage::RuntimeMemory<ic_storage::VectorMemory> {
 }
 
 use ic_auth::{
-    claims::{decode_claims, encode_claims},
+    claims::{ClaimsError, decode_claims, encode_claims},
     delegation_encoding::certificate_hash,
     issuer_signature::IssuerSignatureError as I,
     root_delegation::DelegationError as R,
@@ -196,6 +196,33 @@ fn both_signatures_yield_shared_immutable_claims_with_one_charge() {
         result(&f, &h, &mut b),
         Err(E::Budget(BudgetError::Exhausted))
     );
+}
+
+#[test]
+fn retired_certified_claims_and_witness_cannot_authenticate_v1() {
+    let mut f = Fixture::new();
+    let g = grants(&f);
+    let context = Fixture::new();
+    let h = host(&context, &g);
+    let retired = include_str!("fixtures/certified-retired.tsv");
+    let old_claims = root_fixture::bytes(retired, "claims");
+    let old_digest = sha(&old_claims);
+    assert_eq!(
+        old_digest.as_slice(),
+        root_fixture::bytes(retired, "claims_digest")
+    );
+    f.cbor = issuer_cbor(old_digest, vec![0x96, 1]);
+    let mut b = budget(3);
+    assert_eq!(result(&f, &h, &mut b), Err(E::Issuer(I::InvalidSignature)));
+    assert_eq!(b.available(), 0);
+
+    f.claims = old_claims;
+    let mut b = budget(3);
+    assert_eq!(
+        result(&f, &h, &mut b),
+        Err(E::Encoding(ClaimsError::WrongDomain))
+    );
+    assert_eq!(b, budget(3));
 }
 
 #[test]

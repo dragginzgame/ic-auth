@@ -1,22 +1,22 @@
 # Canonical claims boundary
 
-`ic-auth::claims` implements the schema-2 and schema-3 portable-credential bytes:
-bounded decode, structural encode and streaming SHA-256. Passive claim fields,
+`ic-auth::claims` implements v1 portable claims with bounded decode, structural
+encode and streaming SHA-256. Passive claim fields,
 audience bytes and role labels live in `ic-auth-protocol-types`. Principal identity
 comes from published `ic-platform-types` 0.21.2 with default features disabled;
 there is no local identity, cryptography, runtime or storage implementation.
 
 This is newly written, source-informed code for the specified boundary. The
-retained [250-byte vector and digest](../../crates/ic-auth/tests/fixtures/README.md#schema-2-claims)
-provide independent evidence. No old engine, issuer or revocation modules were
-copied. One private field traversal feeds both encoding and hashing; a private
+independently packed [252-byte vector and digest](../../crates/ic-auth/tests/fixtures/README.md#v1-claims)
+pin the layout. One private field traversal feeds both encoding and hashing. A private
 claims cursor owns checked slice reads. Neither is a public serialization or
 storage framework.
 
 | Preserved obligation | Evidence |
 | --- | --- |
-| Domain, schema, mechanism and field order | Exact retained bytes/digest; both mechanism tags; every semantic field changes the fingerprint |
-| No partial, extended or legacy interpretation | Every truncated prefix, retired schema, unknown tags, trailing bytes and malformed lengths refuse |
+| Domain, mechanism and field order | Exact v1 bytes and digest, both mechanism tags and fingerprint coverage of semantic fields |
+| Optional extension | Explicit absent and present tags, exact encoding for present empty, and independent signed vectors with a nonempty extension |
+| Single current interpretation | Every truncated prefix, retired signed layouts, unknown tags, trailing bytes and malformed lengths refuse |
 | Bounded allocation admission | Principal/label/count limits, entire-blob and remaining-grant byte caps, aggregate entry refusal before reading excess payload |
 | Signed grant order | Duplicate/descending scope cases and duplicate role cases refuse without normalization |
 | Fresh grant ceilings | All 1–16 role distributions with 32 total maximum-length scopes; 3,332-byte worst-case grant list; 33rd entry refused |

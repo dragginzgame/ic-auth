@@ -16,7 +16,7 @@ original Auth implementation:
 | Ed25519 | Ordinary strict Ed25519 over SHA-256 of exact canonical claims; canonical S and weak-point refusal | Platform's Ed25519 facade |
 | Root batch | Compact low-S secp256k1 ECDSA over the canonical domain/length/header SHA-256 digest | Platform's ECDSA facade |
 | Issuer | IC canister signature over `0x1b || ic-auth-portable-credential || claims_digest`, with authenticated certificate/witness and network BLS root | Platform's IC signature verifier |
-| Commitments | Existing schema-2 bytes, certificate/leaf/header domains, issuer seed/path hashes and ordered Merkle node framing | Auth protocol framing, published SHA-256 |
+| Commitments | V1 claims bytes, certificate/leaf/header domains, issuer seed/path hashes and ordered Merkle node framing | Auth protocol framing, published SHA-256 |
 
 This rewrite changes orchestration and ownership while retaining those contracts.
 It introduces no cryptographic primitive or alternate runtime. Retained reference

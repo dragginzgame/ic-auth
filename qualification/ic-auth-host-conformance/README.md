@@ -33,8 +33,8 @@ an intervening Wasm module without upgrade hooks.
 
 The `delegated_application_subnet_issuer` case uses PocketIC server 16.0.0
 with an NNS and an application subnet. The first application canister certifies
-the witness root for the independent OpenSSL-signed `certified-installed.tsv`
-claims. Its query returns the replica certificate. The test checks the subnet ID
+the witness root for the independent v1 `certified-installed.tsv` claims.
+Its query returns the replica certificate. The test checks the subnet ID
 and its witnessed `application` type, then admits a fresh signature and the
 frozen `tests/fixtures/delegated/issuer-signature.cbor` through separate installed
 receivers. The replay receiver trusts the captured `root.der`. Both use the
@@ -288,11 +288,10 @@ and a sixteen-scope session. Its independently summed 1,440-byte session/replay
 footprint admits at the exact ceiling and refuses one byte below without charging.
 A seventeenth granted scope cannot authorize through the narrower session.
 
-The host vector file is now 39,159 bytes and admitted under a 65,536-byte cap.
-Wide frames retain the receiver fixture's 4,096-byte cap and depth eight, with
-524,288 allocation units and 32,768 traversal nodes. The prior allocation and node
-allowances each independently refuse the wide fixture. These are qualification
-transport allowances; product Wire contracts are unchanged.
+The host vector file is admitted under a 65,536-byte cap. The wide-scope v1
+request is 2,561 bytes. The receiver fixture allows 16,384 bytes, depth eight,
+2,097,152 allocation units and 65,536 traversal nodes. The test independently
+checks rejection under the original allocation and node limits.
 
 ### Complete loss recovery witness
 

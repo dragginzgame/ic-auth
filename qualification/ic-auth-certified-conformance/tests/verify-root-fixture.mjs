@@ -52,10 +52,10 @@ const records={binding,certificate_hash:sha(cert),path_hash:pathHash,leaf_hash:l
 if(certified) {
     const browser=Buffer.from('03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8','hex');
     const caller=createHash('sha224').update(cat(Buffer.from('302a300506032b6570032100','hex'),browser)).digest();
-    const claims=cat(text('IC-AUTH-PORTABLE-CREDENTIAL\0'),Buffer.from([0,2,0]),rep(3),rep(4),issuer,sha(cert),browser,bytes(rep(5,10)),Buffer.from([1]),u64(7),u64(time(100)),u64(time(190)),u64(time(140)),u64(time(180)),rep(6,16),grants);
+    const claims=cat(text('IC-AUTH-PORTABLE-CREDENTIAL-V1\0'),Buffer.of(0),rep(3),rep(4),issuer,sha(cert),browser,bytes(rep(5,10)),Buffer.of(0,1),u64(7),u64(time(100)),u64(time(190)),u64(time(140)),u64(time(180)),rep(6,16),grants);
     const edKey=createPrivateKey({format:'der',type:'pkcs8',key:cat(Buffer.from('302e020100300506032b657004220420','hex'),Buffer.from(Array.from({length:32},(_,i)=>i)))});
     const edPublic=createPublicKey(edKey).export({format:'der',type:'spki'}).subarray(-32);
-    const edClaims=cat(text('IC-AUTH-PORTABLE-CREDENTIAL\0'),Buffer.from([0,2,1]),rep(3),rep(4),issuer,sha(edPublic),browser,bytes(rep(5,10)),Buffer.from([1]),u64(7),u64(time(100)),u64(time(190)),u64(time(140)),u64(time(180)),rep(6,16),grants);
+    const edClaims=cat(text('IC-AUTH-PORTABLE-CREDENTIAL-V1\0'),Buffer.of(1),rep(3),rep(4),issuer,sha(edPublic),browser,bytes(rep(5,10)),Buffer.of(0,1),u64(7),u64(time(100)),u64(time(190)),u64(time(140)),u64(time(180)),rep(6,16),grants);
     const edSignature=sign(null,sha(edClaims),edKey);
     assert(verify(null,sha(edClaims),createPublicKey(edKey),edSignature));
     Object.assign(records,{seed_hash:seedHash,claims,claims_digest:sha(claims),caller:cat(caller,Buffer.from([2])),ed_claims:edClaims,ed_public_key:edPublic,ed_key_binding:sha(edPublic),ed_signature:edSignature});

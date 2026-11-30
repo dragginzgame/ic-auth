@@ -1,4 +1,4 @@
-// Independent schema-2 and schema-3 packing and OpenSSL signatures for retained-state cases.
+// Independent v1 claims packing and OpenSSL signatures for retained-state cases.
 // Public test seed and protocol framing follow the pinned reference described in
 // fixtures/README.md. No replacement Rust codec or cryptography is used.
 import { createHash, createPrivateKey, createPublicKey, sign, verify } from 'node:crypto';
@@ -26,9 +26,10 @@ function addVector(vectors, name, browserKey, subject, nonce, start, deadline, i
   const role = wide ? 'r'.repeat(64) : 'user';
   assert(scopes.every(s => s.length <= 64));
   const claims = Buffer.concat([
-    Buffer.from('IC-AUTH-PORTABLE-CREDENTIAL\0'), uint(ext ? 3 : 2, 2), Buffer.of(1),
+    Buffer.from('IC-AUTH-PORTABLE-CREDENTIAL-V1\0'), Buffer.of(1),
     Buffer.alloc(32, 0x11), Buffer.alloc(32, 0x22), sized(Buffer.of(issuer)), keyBinding, browserKey,
-    sized(subject), ext ? sized(ext) : Buffer.alloc(0), Buffer.of(slot), uint(generation, 8), uint(start, 8), uint(deadline, 8),
+    sized(subject), ext ? Buffer.concat([Buffer.of(1), sized(ext)]) : Buffer.of(0),
+    Buffer.of(slot), uint(generation, 8), uint(start, 8), uint(deadline, 8),
     uint(issued, 8), uint(expires, 8), nonce, uint(1, 4), text(role), uint(scopes.length, 4), ...scopes.map(text),
   ]);
   const digest = hash(claims), signature = sign(null, digest, privateKey);
@@ -85,7 +86,7 @@ function memoryVectors() {
     addVector(expected, name, Buffer.alloc(32, browser), Buffer.of(subject), Buffer.alloc(16, nonce),
       time(start), time(deadline), time(issued), time(expires), { slot, generation, issuer, wide, ext });
   }
-  // Cross-check the initial case against the separately retained reference vector.
+  // Cross-check the initial case against the separate v1 signature vector.
   const reference = new Map(readFileSync(new URL('fixtures/ed25519.tsv', import.meta.url), 'utf8').trim().split('\n').map(l => l.split('\t')));
   if (!host) {
     assert.equal(expected.get('initial-claims').toString('hex'), reference.get('claims'));

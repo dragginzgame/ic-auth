@@ -2,7 +2,11 @@
 
 The `auth` group covers `ic-auth`. Its separate ledger follows [0.48.7](../history.md#0487---2026-11-19).
 
-## [0.55.2] - Unreleased
+## [0.56.0] - 2026-11-30
+
+### ⚠️ Breaking
+
+- Use one v1 portable claims layout with a new signing domain and an explicit extension tag. Both proof mechanisms refuse previous claims and both stable owners refuse predecessor checkpoints. Coordinate issuer and receiver updates, provision fresh Auth state, enroll receivers and obtain fresh browser credentials. [#22 — Hard-cut portable signed claims to one v1 layout](https://github.com/dragginzgame/ic-auth/issues/22)
 
 ### 🔧 Changed
 
