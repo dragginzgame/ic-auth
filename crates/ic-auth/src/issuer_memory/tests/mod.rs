@@ -35,7 +35,7 @@ fn issuer() -> MemoryIssuer {
         IssuerConfig {
             audience: AudienceId {
                 canonical_network_id: CanonicalId::from_bytes([1; 32]),
-                fleet_id: CanonicalId::from_bytes([2; 32]),
+                application_id: CanonicalId::from_bytes([2; 32]),
             },
             issuer: Principal::from_slice(&[1]),
             max_logins: 2,

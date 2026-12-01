@@ -184,7 +184,7 @@ fn write_fields(claims: &PortableClaims, mut emit: impl FnMut(&[u8])) {
         PortableMechanism::Ed25519 => 1,
     }]);
     emit(claims.audience.canonical_network_id.as_bytes());
-    emit(claims.audience.fleet_id.as_bytes());
+    emit(claims.audience.application_id.as_bytes());
     emit(&(u32::from(claims.issuer.len())).to_be_bytes());
     emit(claims.issuer.as_slice());
     emit(&claims.key_binding_id);
@@ -244,7 +244,7 @@ pub fn decode_claims(bytes: &[u8]) -> Result<PortableClaims, ClaimsError> {
     };
     let audience = AudienceId {
         canonical_network_id: CanonicalId::from_bytes(input.fixed()?),
-        fleet_id: CanonicalId::from_bytes(input.fixed()?),
+        application_id: CanonicalId::from_bytes(input.fixed()?),
     };
     let issuer = input.principal()?;
     let key_binding_id = input.fixed()?;

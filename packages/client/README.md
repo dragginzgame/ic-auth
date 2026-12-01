@@ -10,6 +10,9 @@ The client carries signed claims as opaque Wire bytes. For the v1 claims cut,
 coordinate the issuer and receiver update and start a fresh login with fresh
 credential evidence. See the [Auth transition requirements](../../docs/design/compatibility.md#portable-claims-v1-cut).
 
+Certified credential objects use the generated `Application` audience tag and
+`application_id` field in delegation certificates and issuer leaves.
+
 ## Supported API
 
 Import from `@dragginzgame/ic-auth-client`:

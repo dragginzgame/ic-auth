@@ -52,10 +52,10 @@ impl TryFrom<wire::PortableCredential> for domain::Credential {
 }
 
 fn audience(value: wire::DelegationAudience) -> domain::AudienceId {
-    let wire::DelegationAudience::Fleet(value) = value;
+    let wire::DelegationAudience::Application(value) = value;
     domain::AudienceId {
         canonical_network_id: domain::CanonicalId::from_bytes(value.canonical_network_id),
-        fleet_id: domain::CanonicalId::from_bytes(value.fleet_id),
+        application_id: domain::CanonicalId::from_bytes(value.application_id),
     }
 }
 

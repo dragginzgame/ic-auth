@@ -13,7 +13,7 @@ of those inputs. Policy and floors are rechecked on every call. Compressed and
 uncompressed SEC1 keys are both supported, but equivalent points do not override
 exact enrolled byte identity.
 
-The bounded current profile supports IC canister-signature issuer binding, Fleet
+The bounded current profile supports IC canister-signature issuer binding, application
 audience and ECDSA/secp256k1 root signing. It has zero future grace. Signature and
 canonical protocol owners remain Platform and `delegation_encoding`; Auth only
 assembles ordered SHA-256 Merkle nodes as `0x01 || left || right`. There is no

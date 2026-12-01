@@ -23,14 +23,14 @@ ic-host-artifacts = "0.80.3"
 ic-host-fs = "0.80.3"
 ic-host-process = "0.81.0"
 ic-platform = { version = "0.35.1", default-features = false }
-ic-platform-runtime = { version = "0.23.28", default-features = false }
+ic-platform-runtime = { version = "0.23.31", default-features = false }
 ic-storage = "0.80.0"
-ic-testkit = "0.110.0"
-ic-wire = "0.34.2"
+ic-testkit = "0.111.0"
+ic-wire = "0.34.4"
 serde = "1.0.229"
 sha2 = "0.11.1"
 tokio = "1.54.1"
-toko-tooling = "=0.47.0"
+toko-tooling = "=0.47.1"
 
 [workspace.lints.cargo]
 unused_dependencies = "deny"

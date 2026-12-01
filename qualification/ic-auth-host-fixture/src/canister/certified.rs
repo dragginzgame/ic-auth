@@ -290,7 +290,7 @@ pub(super) fn measure(command: Command) -> Measurement {
 fn audience() -> AudienceId {
     AudienceId {
         canonical_network_id: CanonicalId::from_bytes([3; 32]),
-        fleet_id: CanonicalId::from_bytes([4; 32]),
+        application_id: CanonicalId::from_bytes([4; 32]),
     }
 }
 

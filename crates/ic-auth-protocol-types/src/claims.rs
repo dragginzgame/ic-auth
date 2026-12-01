@@ -43,8 +43,8 @@ impl CanonicalId {
 pub struct AudienceId {
     /// Claimed network identity.
     pub canonical_network_id: CanonicalId,
-    /// Claimed application identity, retaining the existing protocol field name.
-    pub fleet_id: CanonicalId,
+    /// Claimed application identity.
+    pub application_id: CanonicalId,
 }
 
 ///

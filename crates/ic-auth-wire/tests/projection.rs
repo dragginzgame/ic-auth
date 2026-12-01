@@ -40,7 +40,7 @@ fn principal(byte: u8) -> d::Principal {
 fn audience() -> d::AudienceId {
     d::AudienceId {
         canonical_network_id: d::CanonicalId::from_bytes([1; 32]),
-        fleet_id: d::CanonicalId::from_bytes([2; 32]),
+        application_id: d::CanonicalId::from_bytes([2; 32]),
     }
 }
 

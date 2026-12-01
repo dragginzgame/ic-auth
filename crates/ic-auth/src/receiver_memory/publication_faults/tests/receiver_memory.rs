@@ -427,7 +427,7 @@ fn boot_requires_bound_current_authenticated_enrollment() {
             EE::WrongReceiver,
         ),
         (
-            |s, _| s.audience.fleet_id = CanonicalId::from_bytes([0; 32]),
+            |s, _| s.audience.application_id = CanonicalId::from_bytes([0; 32]),
             EE::WrongReceiver,
         ),
         (|s, _| s.challenge = [9; 32], EE::ChallengeMismatch),

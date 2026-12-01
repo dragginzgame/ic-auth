@@ -151,7 +151,7 @@ fn leaf_certificate_and_batch_must_agree_before_crypto() {
                 .unwrap()
         },
         |f| f.leaf.delegation.issuer = root(),
-        |f| f.leaf.delegation.audience.fleet_id = CanonicalId::from_bytes([5; 32]),
+        |f| f.leaf.delegation.audience.application_id = CanonicalId::from_bytes([5; 32]),
         |f| f.leaf.delegation.seed_hash[0] ^= 1,
         |f| f.leaf.delegation.binding_hash[0] ^= 1,
         |f| f.leaf.delegation.max_token_ttl_ns -= 1,

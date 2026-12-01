@@ -38,9 +38,9 @@ fn text<const N: usize>(input: &str) -> Text<N> {
 }
 
 fn audience() -> DelegationAudience {
-    DelegationAudience::Fleet(AudienceId {
+    DelegationAudience::Application(AudienceId {
         canonical_network_id: [1; 32],
-        fleet_id: [2; 32],
+        application_id: [2; 32],
     })
 }
 

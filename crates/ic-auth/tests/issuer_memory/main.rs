@@ -75,7 +75,7 @@ fn config() -> IssuerConfig {
     IssuerConfig {
         audience: AudienceId {
             canonical_network_id: CanonicalId::from_bytes([0x11; 32]),
-            fleet_id: CanonicalId::from_bytes([0x22; 32]),
+            application_id: CanonicalId::from_bytes([0x22; 32]),
         },
         issuer: Principal::from_slice(&[1]),
         max_logins: 8,

@@ -31,7 +31,7 @@ fn sample() -> PortableClaims {
         mechanism: PortableMechanism::Ed25519,
         audience: AudienceId {
             canonical_network_id: CanonicalId::from_bytes([0x11; 32]),
-            fleet_id: CanonicalId::from_bytes([0x22; 32]),
+            application_id: CanonicalId::from_bytes([0x22; 32]),
         },
         issuer: Principal::from_slice(&[1]),
         key_binding_id: [0x33; 32],
@@ -77,7 +77,7 @@ fn every_field_contributes_to_the_signed_identity() {
     let changes: &[fn(&mut PortableClaims)] = &[
         |v| v.mechanism = PortableMechanism::Certified,
         |v| v.audience.canonical_network_id = CanonicalId::from_bytes([0; 32]),
-        |v| v.audience.fleet_id = CanonicalId::from_bytes([0; 32]),
+        |v| v.audience.application_id = CanonicalId::from_bytes([0; 32]),
         |v| v.issuer = Principal::management_canister(),
         |v| v.key_binding_id[1] ^= 1,
         |v| v.browser_public_key[2] ^= 1,

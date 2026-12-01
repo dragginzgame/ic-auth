@@ -478,7 +478,7 @@ mod tests {
         let mut config = MemoryConfig::starting_profile(
             ic_auth_protocol_types::AudienceId {
                 canonical_network_id: CanonicalId::from_bytes([1; 32]),
-                fleet_id: CanonicalId::from_bytes([2; 32]),
+                application_id: CanonicalId::from_bytes([2; 32]),
             },
             super::super::EnrollmentBinding {
                 receiver: Principal::from_slice(&[10]),

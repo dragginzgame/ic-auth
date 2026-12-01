@@ -7,7 +7,7 @@ use std::cell::Cell;
 fn inspection_consumes_only_the_bounded_rows_and_one_lookahead() {
     let audience = AudienceId {
         canonical_network_id: CanonicalId::from_bytes([1; 32]),
-        fleet_id: CanonicalId::from_bytes([2; 32]),
+        application_id: CanonicalId::from_bytes([2; 32]),
     };
     let mut callers: Vec<_> = (0u16..512)
         .map(|i| Principal::self_authenticating(i.to_be_bytes()))

@@ -2,6 +2,16 @@
 
 The `auth` group covers `ic-auth`. Its separate ledger follows [0.48.7](../history.md#0487---2026-11-19).
 
+## [0.57.0] - 2026-12-01
+
+### ⚠️ Breaking
+
+- Use `AudienceId::application_id` in claims, delegation and enrollment-facing Auth APIs. The claims and delegation signing bytes and checkpoint layout are preserved. [#23 — Use application identity terminology throughout the credential model](https://github.com/dragginzgame/ic-auth/issues/23)
+
+### 🔧 Changed
+
+- Adopt Toko Tooling 0.47.1 and IC Platform Runtime 0.23.31, and lock SHA-2 0.11.3.
+
 ## [0.56.0] - 2026-11-30
 
 ### ⚠️ Breaking

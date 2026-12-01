@@ -115,7 +115,7 @@ domain. Canic must retain the closed lifecycle on repeated initialization,
 refresh and interrupted upgrade recovery. Auth's fresh constructor is for an
 actual first installation.
 
-Consider two executions of the same receiver with the same network/fleet
+Consider two executions of the same receiver with the same network/application
 audience, issuer, signing key, grant generation, verified caller and signed
 credential. In both, the caller admitted the credential and completed a
 protected write. In one, the session remained live. In the other, logout

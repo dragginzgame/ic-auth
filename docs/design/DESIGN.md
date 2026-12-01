@@ -88,6 +88,10 @@ extension signs the tag and a zero length. Fixed-width integers use big-endian
 encoding and principal, label and list lengths use u32. Both proof mechanisms
 cover the complete record. The decoder refuses both retired claims layouts.
 
+`AudienceId` holds `canonical_network_id` and `application_id`. Claims and
+delegations bind the same two identifiers in that order. The Wire delegation
+audience exposes this pair as `Application(AudienceId)`.
+
 Roles and signed scopes must arrive strictly ordered and unique. Reject noncanonical signed inputs; do not sort them into validity. Preserve all other current signed domains used by delegation/certificate helpers.
 
 Unsigned session requests are different: their existing constructor sorts unique requested scopes. Preserve that normalization, the exact canic-application-session-request-v1 hash framing and the distinction between absent TTL and an explicitly requested default TTL. The historical domain text is a byte contract, not ownership of Canic policy.

@@ -14,8 +14,8 @@ use serde::{Deserialize, Serialize};
 pub struct AudienceId {
     /// Claimed canonical network identifier.
     pub canonical_network_id: [u8; 32],
-    /// Claimed application identifier; the historical field name is retained.
-    pub fleet_id: [u8; 32],
+    /// Claimed application identifier.
+    pub application_id: [u8; 32],
 }
 
 ///
@@ -40,8 +40,8 @@ pub struct DelegatedRoleGrant {
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize, ic_wire::Wire)]
 pub enum DelegationAudience {
-    /// Network/application audience, retaining the existing tag name.
-    Fleet(AudienceId),
+    /// Network and application audience.
+    Application(AudienceId),
 }
 
 ///

@@ -6,7 +6,7 @@ use crate::{AudienceId, DelegatedRoleGrant, Principal};
 /// IssuerDelegation
 ///
 /// Common issuer authorization fields carried by a certificate and its root leaf.
-/// This profile supports IC canister signatures and a fleet audience only.
+/// This profile supports IC canister signatures and an application audience.
 /// Construction checks no authority, binding, ordering or time relationships.
 ///
 

@@ -1,6 +1,7 @@
 # Installed Auth qualification
 
-`make qualify-host` exercises volatile state, stable upgrades and resource costs through IC Testkit/PocketIC.
+`make qualify-host` exercises volatile state, stable upgrades and resource costs
+through IC Testkit 0.111.0 and its PocketIC 16.1.0 client.
 The harness uses IC Build to build the release Wasm fixture once per process
 and install its owned, hash-checked bytes in every case. Build owns the private target directory and artifact capture. The locked IC Build
 0.87.6 invokes Cargo with `--locked --offline` internally, so the fixture requires
@@ -301,7 +302,7 @@ harness builds the Wasm and generates signed fixture inputs through the usual
 installed qualification path. It prints the installed module hash from PocketIC.
 
 Both histories used receiver `xp3jw-ot777-77777-aaaaa-cai` and its actual
-simulator controller `2vxsx-fae`, issuer principal bytes `01`, network/fleet
+simulator controller `2vxsx-fae`, issuer principal bytes `01`, network/application
 bytes `11`/`22` repeated 32 times, enrollment revision 1 and generation 7.
 The Ed25519 key binding was
 `56475aa75463474c0285df5dbf2bcab73da651358839e9b77481b2eab107708c`.

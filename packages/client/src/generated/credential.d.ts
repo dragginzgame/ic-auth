@@ -2,7 +2,7 @@ export type FrameRequest = Wire_PortableCredential_67340e188f64605a;
 export type FrameResponse = Wire_PortableCredential_67340e188f64605a;
 export type Wire_AudienceId_8bc0869c74aa09df = {
     readonly "canonical_network_id": Wire__u8__32__a6c3ffa4fc6f7348;
-    readonly "fleet_id": Wire__u8__32__a6c3ffa4fc6f7348;
+    readonly "application_id": Wire__u8__32__a6c3ffa4fc6f7348;
 };
 export type Wire_Bytes_2710d3471b0c3eff = globalThis.Uint8Array;
 export type Wire_Bytes_443e9b8691dbc496 = globalThis.Uint8Array;
@@ -73,7 +73,7 @@ export type Wire_DelegatedRoleGrant_c99b5891c7e6eb29 = {
     readonly "scopes": Wire_List_53c7dfbc6ff800b1;
 };
 export type Wire_DelegationAudience_0d4dcf94cc0737b0 = {
-    readonly tag: "Fleet";
+    readonly tag: "Application";
     readonly value: Wire_AudienceId_8bc0869c74aa09df;
 };
 export type Wire_DelegationCert_d2ca0c4475a5aef4 = {

@@ -1,5 +1,13 @@
 # Compatibility and acceptance
 
+## Application audience names
+
+The current Rust and generated TypeScript models use `application_id` and the
+Wire `Application` audience tag. Rebuild callers and regenerate bindings for
+the new schema. The application identifier keeps its signed byte position, and
+the Wire field order, numeric tags and method identities stay fixed. The rename
+also preserves the positional representation inside Auth checkpoints.
+
 ## Portable claims v1 cut
 
 Auth 0.56.0 uses a new signing domain and one v1 claims layout.

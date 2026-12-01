@@ -232,7 +232,7 @@ checksum = "6ebaa1a2bf1290ab3bfe5a7b771d050ebffab2711c19a81691c683a5144a25de"
 dependencies = [
  "curve25519-dalek",
  "ed25519",
- "sha2 0.11.2",
+ "sha2 0.11.3",
  "subtle",
 ]
 
@@ -359,7 +359,7 @@ dependencies = [
 
 [[package]]
 name = "ic-auth"
-version = "0.56.0"
+version = "0.57.0"
 dependencies = [
  "ic-auth-protocol-types",
  "ic-platform",
@@ -367,13 +367,13 @@ dependencies = [
  "postcard",
  "serde",
  "serde_bytes",
- "sha2 0.11.2",
+ "sha2 0.11.3",
  "toko-tooling",
 ]
 
 [[package]]
 name = "ic-auth-protocol-types"
-version = "0.44.3"
+version = "0.45.0"
 dependencies = [
  "ic-platform-types",
  "serde",
@@ -382,7 +382,7 @@ dependencies = [
 
 [[package]]
 name = "ic-auth-wire"
-version = "0.53.2"
+version = "0.54.0"
 dependencies = [
  "ic-auth-protocol-types",
  "ic-wire",
@@ -415,16 +415,16 @@ dependencies = [
  "k256",
  "serde",
  "serde_cbor",
- "sha2 0.11.2",
+ "sha2 0.11.3",
  "spki",
  "thiserror",
 ]
 
 [[package]]
 name = "ic-platform-runtime"
-version = "0.23.29"
+version = "0.23.31"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c189d24f34216d93c5acf8bcd3c28dc7dc6046d704bf538b461c19569450d2f7"
+checksum = "3bb4311fae29e97e578c1fe0fc48736f1a0439b62b2eda15ef4af16db6f8b96b"
 
 [[package]]
 name = "ic-platform-types"
@@ -435,7 +435,7 @@ dependencies = [
  "crc32fast",
  "serde",
  "serde_bytes",
- "sha2 0.11.2",
+ "sha2 0.11.3",
  "thiserror",
 ]
 
@@ -465,9 +465,9 @@ dependencies = [
 
 [[package]]
 name = "ic-wire"
-version = "0.34.2"
+version = "0.34.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3d5fa5f102879dd16d2212868876f00f0599ef8e44c57a6b74acde1872167284"
+checksum = "a73bcc4b4b7c58ca2f8a6c7def04e7ec092104d66ea00aed57e83530be10151c"
 dependencies = [
  "bytemuck",
  "ic-platform-types",
@@ -480,9 +480,9 @@ dependencies = [
 
 [[package]]
 name = "ic-wire-derive"
-version = "0.34.2"
+version = "0.34.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c4dea5c99fa0eb529ea31e79414413f7a731905b99965a84ed356fcbd42f960f"
+checksum = "2fcb514992dad7c50823e33c3d79e6fefda0b4f8dbbd3252a77cc871cfcf8bfa"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -519,7 +519,7 @@ dependencies = [
  "ecdsa",
  "elliptic-curve",
  "primeorder",
- "sha2 0.11.2",
+ "sha2 0.11.3",
  "wnaf",
 ]
 
@@ -741,9 +741,9 @@ dependencies = [
 
 [[package]]
 name = "sha2"
-version = "0.11.2"
+version = "0.11.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5b0e5c7d67bc53f435386b2130fdc900488c5703770f6d8a4633060e34288a27"
+checksum = "820083d430c52864bf834423fc988cbcf61685d6f9d22a765a64e3f6cfe3521c"
 dependencies = [
  "cfg-if",
  "cpufeatures 0.3.1",
@@ -819,9 +819,9 @@ dependencies = [
 
 [[package]]
 name = "toko-tooling"
-version = "0.47.0"
+version = "0.47.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "acd5426e8fe16b4e8c36ae3134a807f29d2b6a245ef06bae1b4efb39a3a7149a"
+checksum = "1d615d80abcb92b5221580b1d51736505b05c51c13efafaaaf2e0922bfc0eae1"
 
 [[package]]
 name = "typenum"

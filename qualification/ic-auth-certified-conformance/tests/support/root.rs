@@ -60,7 +60,7 @@ impl Fixture {
             max_token_ttl_ns: 60,
             audience: AudienceId {
                 canonical_network_id: CanonicalId::from_bytes([3; 32]),
-                fleet_id: CanonicalId::from_bytes([4; 32]),
+                application_id: CanonicalId::from_bytes([4; 32]),
             },
             grants: vec![DelegatedRoleGrant {
                 target: "app".parse().unwrap(),

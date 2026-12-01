@@ -2,6 +2,12 @@
 
 The `protocol-types` group covers `ic-auth-protocol-types`. Its separate ledger follows [0.43.2](../history.md#0486---2026-11-19).
 
+## [0.45.0] - 2026-12-01
+
+### ⚠️ Breaking
+
+- Rename the `AudienceId` application field to `application_id`. Update Rust field access and struct literals. [#23 — Use application identity terminology throughout the credential model](https://github.com/dragginzgame/ic-auth/issues/23)
+
 ## [0.44.3] - 2026-11-28
 
 - Validate scope labels in one byte scan while preserving the grammar, error precedence and offsets.

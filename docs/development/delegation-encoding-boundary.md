@@ -7,7 +7,7 @@ The passive protocol records factor shared issuer authorization fields into
 `RootBatchHeader` carries the root-signed header. These are domain records, not
 Serde/Wire DTOs. No transport layout or endpoint owner changes.
 
-The profile is IC canister-signature issuer binding, Fleet audience and
+The profile is IC canister-signature issuer binding, application audience and
 ECDSA/secp256k1 root signing. Existing domains, tags, big-endian widths, order and
 length framing remain fixed. The certificate includes issue-time metadata; the
 root leaf does not. Root verification must still check their full correspondence,

@@ -32,7 +32,7 @@ use ic_auth::{
         VerificationCosts, verify_certified,
     },
 };
-use ic_auth_protocol_types::{MerkleStep, PortableMechanism, Principal};
+use ic_auth_protocol_types::{CanonicalId, MerkleStep, PortableMechanism, Principal};
 use ic_platform::{
     certificate::construction::{
         Certificate, encode_canister_signature, encode_certificate, fork, labeled, leaf,
@@ -189,6 +189,10 @@ fn both_signatures_yield_shared_immutable_claims_with_one_charge() {
     let verified = verify_certified(&f.claims, f.proof(), &h, &mut b).unwrap();
     assert_eq!(verified.fingerprint(), hash("claims_digest"));
     assert_eq!(verified.claims(), &decode_claims(&bytes("claims")).unwrap());
+    let audience = verified.claims().audience;
+    assert_eq!(audience.application_id.as_bytes(), &[4; 32]);
+    assert_eq!(audience, f.root.cert.delegation.audience);
+    assert_eq!(audience, f.root.leaf.delegation.audience);
     assert_eq!(verified.caller(), Principal::from_slice(&bytes("caller")));
     assert_eq!(verified.verified_at_ns(), 150);
     assert_eq!(b.available(), 0);
@@ -309,6 +313,29 @@ fn common_context_and_certificate_bindings_refuse_without_observing_time() {
         result(&candidate, &host(&f, &g), &mut b),
         Err(E::BindingMismatch)
     );
+    assert_eq!(b, budget(10));
+}
+
+#[test]
+fn claims_and_delegation_bind_the_enrolled_application_independently() {
+    let trusted = Fixture::new();
+    let g = grants(&trusted);
+    let h = host(&trusted, &g);
+    let other_application = CanonicalId::from_bytes([5; 32]);
+    let mut candidate = Fixture::new();
+    let mut claims = decode_claims(&candidate.claims).unwrap();
+    claims.audience.application_id = other_application;
+    candidate.claims = encode_claims(&claims).unwrap();
+    let mut b = budget(10);
+    assert_eq!(
+        result(&candidate, &h, &mut b),
+        Err(E::Context(C::AudienceMismatch))
+    );
+    assert_eq!(b, budget(10));
+
+    candidate = Fixture::new();
+    candidate.root.cert.delegation.audience.application_id = other_application;
+    assert_eq!(result(&candidate, &h, &mut b), Err(E::BindingMismatch));
     assert_eq!(b, budget(10));
 }
 
@@ -514,9 +541,9 @@ fn wire_credential(f: &Fixture) -> ic_auth_wire::model::PortableCredential {
         wire::{Bytes, List, Text},
     };
     fn audience(d: &ic_auth_protocol_types::IssuerDelegation) -> w::DelegationAudience {
-        w::DelegationAudience::Fleet(w::AudienceId {
+        w::DelegationAudience::Application(w::AudienceId {
             canonical_network_id: *d.audience.canonical_network_id.as_bytes(),
-            fleet_id: *d.audience.fleet_id.as_bytes(),
+            application_id: *d.audience.application_id.as_bytes(),
         })
     }
 

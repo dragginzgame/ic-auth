@@ -2,6 +2,16 @@
 
 The `wire` group covers `ic-auth-wire`. Its separate ledger follows [0.45.0](../history.md#0485---2026-11-19).
 
+## [0.54.0] - 2026-12-01
+
+### ⚠️ Breaking
+
+- Use `application_id` and the `Application` delegation audience in Rust and generated TypeScript. Rebuild callers against the new schema. The encoded frames keep their existing layout and method identities. [#23 — Use application identity terminology throughout the credential model](https://github.com/dragginzgame/ic-auth/issues/23)
+
+### 🔧 Changed
+
+- Re-export IC Wire 0.34.4 and regenerate the private browser client's codecs.
+
 ## [0.53.2] - 2026-11-30
 
 ### 🔧 Changed

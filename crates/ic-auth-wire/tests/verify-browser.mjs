@@ -6,7 +6,7 @@ import { stripTypeScriptTypes } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { admissionCases } from './admission-cases.mjs';
+import { admissionCases, certifiedCredential } from './admission-cases.mjs';
 import { frames } from './verify-fixtures.mjs';
 
 if (process.argv.length !== 3) throw new Error('Provide the generated codec directory');
@@ -78,6 +78,14 @@ try {
   for (const { name, codec, value, request } of admissionCases(credential, establish)) {
     check(name, codec, value, request);
   }
+  const retired = certifiedCredential();
+  const cert = retired.proof.value.delegation.cert;
+  cert.aud.tag = 'Fleet';
+  assert.throws(() => credential.encodeRequest(retired), 'retired audience tag');
+  cert.aud.tag = 'Application';
+  const { canonical_network_id, application_id } = cert.aud.value;
+  cert.aud.value = { canonical_network_id, fleet_id: application_id };
+  assert.throws(() => credential.encodeRequest(retired), 'retired application field');
   assert.equal(checked.size, frames.size);
   const redundant = Buffer.from(frames.get('logout-InvalidCaller').slice(0, 22) + '820000', 'hex');
   assert.deepEqual(logout.decodeResponse(redundant), { tag: 'InvalidCaller', value: null });

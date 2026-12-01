@@ -3,7 +3,7 @@
 const tag = (tag, value = null) => ({ tag, value });
 const bytes = (...values) => Uint8Array.from(values);
 const hash = value => Array(32).fill(value);
-const audience = () => tag('Fleet', { canonical_network_id: hash(1), fleet_id: hash(2) });
+const audience = () => tag('Application', { canonical_network_id: hash(1), application_id: hash(2) });
 const grants = () => [{ target: 'project_instance', scopes: ['write', 'read'] }];
 
 export function ed25519Credential() {

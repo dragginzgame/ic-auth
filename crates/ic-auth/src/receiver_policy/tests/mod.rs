@@ -91,7 +91,7 @@ impl Scenario {
     fn audience() -> AudienceId {
         AudienceId {
             canonical_network_id: CanonicalId::from_bytes([1; 32]),
-            fleet_id: CanonicalId::from_bytes([2; 32]),
+            application_id: CanonicalId::from_bytes([2; 32]),
         }
     }
 

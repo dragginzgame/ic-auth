@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 pub fn audience() -> AudienceId {
     AudienceId {
         canonical_network_id: CanonicalId::from_bytes([0x11; 32]),
-        fleet_id: CanonicalId::from_bytes([0x22; 32]),
+        application_id: CanonicalId::from_bytes([0x22; 32]),
     }
 }
 

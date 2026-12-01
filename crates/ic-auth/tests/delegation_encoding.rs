@@ -43,7 +43,7 @@ fn delegation() -> IssuerDelegation {
                     .try_into()
                     .unwrap(),
             ),
-            fleet_id: CanonicalId::from_bytes([2; 32]),
+            application_id: CanonicalId::from_bytes([2; 32]),
         },
         grants: vec![DelegatedRoleGrant {
             target: "project_instance".parse().unwrap(),
@@ -134,7 +134,7 @@ fn every_shared_authorization_field_affects_certificate_and_leaf() {
         |d| d.seed_hash[0] ^= 1,
         |d| d.max_token_ttl_ns += 1,
         |d| d.audience.canonical_network_id = CanonicalId::from_bytes([3; 32]),
-        |d| d.audience.fleet_id = CanonicalId::from_bytes([3; 32]),
+        |d| d.audience.application_id = CanonicalId::from_bytes([3; 32]),
         |d| d.grants[0].target = "other".parse().unwrap(),
         |d| d.grants[0].scopes[0] = "list".parse().unwrap(),
         |d| d.not_before_ns += 1,

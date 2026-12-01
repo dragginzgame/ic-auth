@@ -147,9 +147,9 @@ fn write_binding(d: &IssuerDelegation, emit: &mut dyn FnMut(&[u8])) {
 }
 
 fn write_audience_grants(d: &IssuerDelegation, emit: &mut dyn FnMut(&[u8])) {
-    emit(&[1]); // Fleet audience.
+    emit(&[1]); // Application audience.
     emit(d.audience.canonical_network_id.as_bytes());
-    emit(d.audience.fleet_id.as_bytes());
+    emit(d.audience.application_id.as_bytes());
     write_grants(&d.grants, emit);
 }
 
