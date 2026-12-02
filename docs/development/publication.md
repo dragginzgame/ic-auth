@@ -1,7 +1,9 @@
 # Crates.io publication scope
 
-This release publishes protocol types 0.45.0 first, followed by Auth 0.57.0 and
-Auth Wire 0.54.0.
+This patch publishes Auth 0.57.1 with the updated packaged proof fixtures and
+locked IC Platform and IC Storage patches. It uses published protocol types
+0.45.0. Auth Wire remains at 0.54.0. The checkout qualifies the compatible IC Wire
+0.34.5 lock selection with unchanged published dependency requirements.
 
 | Product crate | Published responsibility | In-repository prerequisite |
 | --- | --- | --- |

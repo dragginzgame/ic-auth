@@ -135,31 +135,39 @@ fn frozen_v1_signature_authenticates_exact_claims_and_caller() {
 }
 
 #[test]
-fn retired_claims_and_signatures_cannot_authenticate_v1() {
+fn foreign_claims_refuse_before_charging_and_foreign_signatures_cannot_authenticate_v1() {
     let audience = audience();
     let grants = grants();
     let context = host(&audience, &grants);
     let key = key();
-    let retired = include_str!("fixtures/retired-claims.tsv");
-    for (schema, current) in [
-        (2, fixture("claims")),
+    let foreign = fixture("foreign-message");
+    let foreign_signature = fixture("foreign-message-signature");
+    let mut allowance = budget();
+    assert_eq!(
+        verify_ed25519(&foreign, &foreign_signature, &context, &key, &mut allowance),
+        Err(E::Encoding(ClaimsError::WrongDomain))
+    );
+    assert_eq!(allowance, budget());
+
+    let memory = include_str!("fixtures/memory.tsv");
+    for (claims, signature, extension) in [
+        (fixture("claims"), fixture("signature"), None),
         (
-            3,
-            fixture_in(include_str!("fixtures/memory.tsv"), "registered-claims"),
+            fixture_in(memory, "registered-claims"),
+            fixture_in(memory, "registered-signature"),
+            Some(vec![0xab; 16]),
         ),
     ] {
-        let old_claims = fixture_in(retired, &format!("schema-{schema}-claims"));
-        let signature = fixture_in(retired, &format!("schema-{schema}-signature"));
+        let mut allowance = budget();
+        let verified = verify_ed25519(&claims, &signature, &context, &key, &mut allowance).unwrap();
+        assert_eq!(verified.claims().ext, extension);
+
         let mut allowance = budget();
         assert_eq!(
-            verify_ed25519(&old_claims, &signature, &context, &key, &mut allowance),
-            Err(E::Encoding(ClaimsError::WrongDomain))
-        );
-        assert_eq!(allowance, budget());
-        assert_eq!(
-            verify_ed25519(&current, &signature, &context, &key, &mut allowance),
+            verify_ed25519(&claims, &foreign_signature, &context, &key, &mut allowance),
             Err(E::InvalidSignature)
         );
+        assert_eq!(allowance.available(), 8);
     }
 }
 

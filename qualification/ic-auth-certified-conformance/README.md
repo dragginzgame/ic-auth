@@ -94,10 +94,9 @@ claims to isolate rejection stages, without treating those unsigned mutations as
 valid crypto fixtures. `support/root.rs` shares only reconstruction of retained
 root fixture data between root and complete-proof tests.
 
-`certified-retired.tsv` retains the schema-2 claims and digest from `certified.tsv`
-at IC Auth commit `2c3f4aebdc3a4c6d8a583abe3ebf3db5da35e3b3`. A witness built
-for that digest exercises refusal of the retired claims and of the witness over
-the corresponding v1 bytes.
+A witness built for the digest of an opaque foreign-domain message verifies
+against that digest. Complete v1 verification refuses the mismatched witness
+and rejects the foreign bytes before charging verification work.
 
 Run `make qualify-certified qualify-shared-verification`. Seven complete-proof
 cases cover acceptance, exact budgets, uncharged policy/binding refusals, retained

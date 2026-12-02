@@ -9,11 +9,11 @@ stay in the product crates.
 
 ## Installed selection
 
-Toko Tooling **0.47.1** is selected by Cargo and installed through its authenticated
+Toko Tooling **0.47.3** is selected by Cargo and installed through its authenticated
 exporter. Cargo.lock and `.toko-tooling.snapshot` identify archive SHA-256
-`1d615d80abcb92b5221580b1d51736505b05c51c13efafaaaf2e0922bfc0eae1`.
+`b8dcc39cae39b49b29aacb7498f32d7b004b0b1aea97e1763f27be9b46e1a968`.
 The release source is
-[`39bf820e4e8ba2417fdf857108232c51fcc1a59c`](https://github.com/dragginzgame/toko-tooling/tree/39bf820e4e8ba2417fdf857108232c51fcc1a59c).
+[`5944f79a6b461cb01ae2aa3fbc227dbb05467ba3`](https://github.com/dragginzgame/toko-tooling/tree/5944f79a6b461cb01ae2aa3fbc227dbb05467ba3).
 Do not hand-edit the receipt or installed vendor files.
 
 The executable selections are `make/consumer.mk`, `make/cargo-dependencies.mk`,

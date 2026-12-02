@@ -43,11 +43,6 @@ The deliberately inconsistent time window is accepted by the structural codec;
 it cannot pass time validation. These fixtures do not establish proof validity,
 browser caller binding, installed Wasm behavior or complete old/new interoperability.
 
-The retired `claims-v2.hex` preserves the exact `VECTOR` from
-`crates/ic-auth/tests/portable.rs` at the pinned legacy reference commit. Its
-250-byte record is used for rejection coverage. Original provenance is recorded
-in `reference.sha256`.
-
 ## Ed25519 verification
 
 `ed25519.tsv` freezes independently packed v1 claims, their digest and the
@@ -74,12 +69,10 @@ fixture review. Ordinary tests only read fixed expected bytes. This establishes
 Ed25519/context acceptance, not session admission, issuer custody or certified/BLS
 verification. Original provenance and licensing remain at the repository root.
 
-`retired-claims.tsv` preserves the schema-2 claims and signature from `ed25519.tsv`
-and the schema-3 registered claims and signature from `memory.tsv` at IC Auth
-commit `2c3f4aebdc3a4c6d8a583abe3ebf3db5da35e3b3`. Node/OpenSSL verifies those
-historical signatures against their original bytes. Rust checks that the v1
-verifier rejects the old claims and rejects the signatures over the corresponding
-v1 claims.
+The verifier fixtures also contain a signature over an opaque foreign-domain
+message digest. Node/OpenSSL verifies the signature against that digest. Rust
+checks that submitting the foreign bytes refuses before charging and that
+reusing the signature on v1 claims with an absent or present extension fails.
 
 ## Root-delegation signing commitments
 

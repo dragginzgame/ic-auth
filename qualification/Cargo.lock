@@ -81,9 +81,9 @@ dependencies = [
 
 [[package]]
 name = "backon"
-version = "1.6.0"
+version = "1.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cffb0e931875b666fc4fcb20fee52e9bbd1ef836fd9e9e04ec21555f9f85f7ef"
+checksum = "aa51bf3329e243b4ceebb25fddaa797b3e2d225c733b215548ffd1fa99294d5d"
 dependencies = [
  "fastrand",
 ]
@@ -986,7 +986,7 @@ dependencies = [
 
 [[package]]
 name = "ic-auth"
-version = "0.57.0"
+version = "0.57.1"
 dependencies = [
  "ic-auth-protocol-types",
  "ic-platform",
@@ -1144,9 +1144,9 @@ dependencies = [
 
 [[package]]
 name = "ic-platform"
-version = "0.35.1"
+version = "0.35.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "897a2b545078b7ca4cb3432819afa35161864647537b049f31fc70e5b6dcd61d"
+checksum = "ca45a4286cadb593524125bfa78d704d1e0febc6dce25526968904916a6b28a3"
 dependencies = [
  "crypto-bigint",
  "curve25519-dalek",
@@ -1206,9 +1206,9 @@ dependencies = [
 
 [[package]]
 name = "ic-storage"
-version = "0.80.6"
+version = "0.80.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "598e7b4093383b82777ed0a592841f8788bd737eae4c149a2dc3d7188deaccae"
+checksum = "c05304659ee51ef353c5a8d2c76df8a513d6cbc93a10a5e2b2a9935d620ad60d"
 dependencies = [
  "ic-platform-runtime",
  "serde",
@@ -1257,9 +1257,9 @@ dependencies = [
 
 [[package]]
 name = "ic-wire"
-version = "0.34.4"
+version = "0.34.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a73bcc4b4b7c58ca2f8a6c7def04e7ec092104d66ea00aed57e83530be10151c"
+checksum = "4c62a6d6919166367fa10b9af92146cf7fd28915c2d714c55dc270a2ef98fac2"
 dependencies = [
  "bytemuck",
  "ic-platform-types",
@@ -1272,9 +1272,9 @@ dependencies = [
 
 [[package]]
 name = "ic-wire-derive"
-version = "0.34.4"
+version = "0.34.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2fcb514992dad7c50823e33c3d79e6fefda0b4f8dbbd3252a77cc871cfcf8bfa"
+checksum = "90b332e825407ec27ca8b29871cbc9c6a4557aeeed722bf7dcc2d65e788be157"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2132,9 +2132,9 @@ dependencies = [
 
 [[package]]
 name = "rustls"
-version = "0.23.46"
+version = "0.23.47"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "48e13bd8c0e9365c43cfa5c9e8f9ad49d3c8444926c9aac819e0e4dc503c8fdf"
+checksum = "4ac0e747c10d93d873fd4c50b26ef47ad92d1bfb48f6922003bb514070f6e88c"
 dependencies = [
  "aws-lc-rs",
  "once_cell",
@@ -2770,9 +2770,9 @@ dependencies = [
 
 [[package]]
 name = "toko-tooling"
-version = "0.47.1"
+version = "0.47.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1d615d80abcb92b5221580b1d51736505b05c51c13efafaaaf2e0922bfc0eae1"
+checksum = "b8dcc39cae39b49b29aacb7498f32d7b004b0b1aea97e1763f27be9b46e1a968"
 
 [[package]]
 name = "tower"

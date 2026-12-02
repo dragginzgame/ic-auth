@@ -2,6 +2,16 @@
 
 The `auth` group covers `ic-auth`. Its separate ledger follows [0.48.7](../history.md#0487---2026-11-19).
 
+## [0.57.1] - 2026-12-02
+
+### 🔧 Changed
+
+- Lock IC Platform 0.35.2 and IC Storage 0.80.7 for the packaged build.
+
+### 🧪 Testing
+
+- Use opaque foreign-domain fixtures to check wrong-message Ed25519 signatures, mismatched certified witnesses and rejection before charging. [Auth #24](https://github.com/dragginzgame/ic-auth/issues/24)
+
 ## [0.57.0] - 2026-12-01
 
 ### ⚠️ Breaking

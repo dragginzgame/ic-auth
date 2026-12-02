@@ -24,7 +24,7 @@ fn lease(name: &str) -> ic_storage::RuntimeMemory<ic_storage::VectorMemory> {
 use ic_auth::{
     claims::{ClaimsError, decode_claims, encode_claims},
     delegation_encoding::certificate_hash,
-    issuer_signature::IssuerSignatureError as I,
+    issuer_signature::{IssuerSignatureError as I, IssuerSignaturePolicy, verify_issuer_signature},
     root_delegation::DelegationError as R,
     verification::{
         AuthorityGrants, BudgetError, CertifiedContext, CertifiedError as E, CertifiedLimits,
@@ -203,24 +203,35 @@ fn both_signatures_yield_shared_immutable_claims_with_one_charge() {
 }
 
 #[test]
-fn retired_certified_claims_and_witness_cannot_authenticate_v1() {
+fn foreign_certified_claims_refuse_before_charging_and_foreign_witness_cannot_authenticate_v1() {
+    let trusted = Fixture::new();
+    let g = grants(&trusted);
+    let h = host(&trusted, &g);
+    let foreign = b"FOREIGN-SIGNING-DOMAIN\0opaque certified payload";
+    let digest = sha(foreign);
     let mut f = Fixture::new();
-    let g = grants(&f);
-    let context = Fixture::new();
-    let h = host(&context, &g);
-    let retired = include_str!("fixtures/certified-retired.tsv");
-    let old_claims = root_fixture::bytes(retired, "claims");
-    let old_digest = sha(&old_claims);
+    f.cbor = issuer_cbor(digest, vec![0x96, 1]);
     assert_eq!(
-        old_digest.as_slice(),
-        root_fixture::bytes(retired, "claims_digest")
+        verify_issuer_signature(
+            digest,
+            &f.cbor,
+            &f.der,
+            &IssuerSignaturePolicy {
+                signing_canister: issuer(),
+                seed_hash: hash("seed_hash"),
+                ic_root_public_key_raw: &trusted.network,
+                now_ns: h.claims.now_ns,
+                max_certificate_age_ns: h.limits.max_certificate_age_ns,
+                max_signature_bytes: h.limits.max_issuer_signature_bytes,
+            },
+        ),
+        Ok(150)
     );
-    f.cbor = issuer_cbor(old_digest, vec![0x96, 1]);
     let mut b = budget(3);
     assert_eq!(result(&f, &h, &mut b), Err(E::Issuer(I::InvalidSignature)));
     assert_eq!(b.available(), 0);
 
-    f.claims = old_claims;
+    f.claims = foreign.to_vec();
     let mut b = budget(3);
     assert_eq!(
         result(&f, &h, &mut b),
@@ -412,7 +423,7 @@ fn issuer_refusals_and_changed_claims_retain_the_same_single_charge() {
     let trusted = Fixture::new();
     let g = grants(&trusted);
     let h = host(&trusted, &g);
-    let cases: [(FixtureChange, I); 6] = [
+    let cases: [(FixtureChange, I); 5] = [
         (|f| f.cbor.clear(), I::InvalidSignature),
         (
             |f| {
@@ -423,10 +434,6 @@ fn issuer_refusals_and_changed_claims_retain_the_same_single_charge() {
                 .unwrap()
             },
             I::SeedMismatch,
-        ),
-        (
-            |f| f.cbor = issuer_cbor([0; 32], vec![0x96, 1]),
-            I::InvalidSignature,
         ),
         (
             |f| f.cbor = issuer_cbor(hash("claims_digest"), vec![0x81, 1]),

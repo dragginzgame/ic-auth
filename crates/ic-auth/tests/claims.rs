@@ -101,7 +101,7 @@ fn every_field_contributes_to_the_signed_identity() {
 }
 
 #[test]
-fn every_truncation_and_retired_or_unknown_domain_refuses() {
+fn every_truncation_and_unknown_domain_refuses() {
     let bytes = fixture();
     for end in 0..bytes.len() {
         assert_eq!(
@@ -115,8 +115,6 @@ fn every_truncation_and_retired_or_unknown_domain_refuses() {
         changed[offset] = 255;
         assert_eq!(decode_claims(&changed), Err(E::WrongDomain));
     }
-    let retired = hex(include_str!("fixtures/claims-v2.hex").trim());
-    assert_eq!(decode_claims(&retired), Err(E::WrongDomain));
     let mut trailing = bytes;
     trailing.push(0);
     assert_eq!(decode_claims(&trailing), Err(E::TrailingBytes));

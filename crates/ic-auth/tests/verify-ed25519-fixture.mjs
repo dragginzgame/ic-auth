@@ -33,7 +33,13 @@ const caller = Buffer.concat([createHash('sha224').update(Buffer.concat([
   Buffer.from('302a300506032b6570032100', 'hex'), browserKey,
 ])).digest(), Buffer.of(2)]);
 const rawSignature = sign(null, claims, privateKey);
+assert(verify(null, claims, publicKey, rawSignature));
 assert(!verify(null, digest, publicKey, rawSignature));
+const foreignMessage = Buffer.from('FOREIGN-SIGNING-DOMAIN\0opaque test payload');
+const foreignDigest = hash(foreignMessage);
+const foreignSignature = sign(null, foreignDigest, privateKey);
+assert(verify(null, foreignDigest, publicKey, foreignSignature));
+assert(!verify(null, digest, publicKey, foreignSignature));
 // Adversarial scalar encoding S+L, built as bytes for an independent rejection.
 const noncanonical = Buffer.from(signature);
 const order = Buffer.from('edd3f55c1a631258d69cf7a2def9de1400000000000000000000000000000010', 'hex');
@@ -46,6 +52,7 @@ for (let i = 0; i < 32; i++) {
 const expected = new Map([
   ['claims', claims], ['digest', digest], ['public-key', key], ['key-binding', hash(key)],
   ['signature', signature], ['caller', caller], ['raw-claims-signature', rawSignature],
+  ['foreign-message', foreignMessage], ['foreign-message-signature', foreignSignature],
   ['noncanonical-signature', noncanonical], ['other-public-key', otherPublicKey],
 ]);
 if (process.argv[2] === '--print') {
@@ -55,13 +62,5 @@ if (process.argv[2] === '--print') {
     .trim().split('\n').map(line => line.split('\t')));
   assert.equal(saved.size, expected.size);
   for (const [name, bytes] of expected) assert.equal(saved.get(name), bytes.toString('hex'), name);
-  const retired = new Map(readFileSync(new URL('fixtures/retired-claims.tsv', import.meta.url), 'utf8')
-    .trim().split('\n').map(line => line.split('\t')));
-  for (const schema of [2, 3]) {
-    const previous = Buffer.from(retired.get(`schema-${schema}-claims`), 'hex');
-    const previousSignature = Buffer.from(retired.get(`schema-${schema}-signature`), 'hex');
-    assert(verify(null, hash(previous), publicKey, previousSignature));
-    assert(!verify(null, digest, publicKey, previousSignature));
-  }
-  console.log('Verified v1 claims, caller, and retired signature fixtures with Node/OpenSSL');
+  console.log('Verified v1 claims, caller, and wrong-message signatures with Node/OpenSSL');
 }
