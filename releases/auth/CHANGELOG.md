@@ -2,6 +2,16 @@
 
 The `auth` group covers `ic-auth`. Its separate ledger follows [0.48.7](../history.md#0487---2026-11-19).
 
+## [0.57.2] - 2026-12-02
+
+### 🔧 Changed
+
+- Lock IC Storage 0.80.8 for the packaged build.
+
+### 🧪 Testing
+
+- Move issuer and receiver checkpoint tests and the issuer login-row tests into dedicated test files. [Auth #25 — Move stable-memory checkpoint tests into dedicated test modules](https://github.com/dragginzgame/ic-auth/issues/25)
+
 ## [0.57.1] - 2026-12-02
 
 ### 🔧 Changed

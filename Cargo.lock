@@ -359,7 +359,7 @@ dependencies = [
 
 [[package]]
 name = "ic-auth"
-version = "0.57.1"
+version = "0.57.2"
 dependencies = [
  "ic-auth-protocol-types",
  "ic-platform",
@@ -441,9 +441,9 @@ dependencies = [
 
 [[package]]
 name = "ic-storage"
-version = "0.80.7"
+version = "0.80.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c05304659ee51ef353c5a8d2c76df8a513d6cbc93a10a5e2b2a9935d620ad60d"
+checksum = "df3df3d6faf418be51847db149a0643c92bb5f78aa1472b4e7a1ea32ab1df186"
 dependencies = [
  "ic-platform-runtime",
  "serde",
@@ -465,9 +465,9 @@ dependencies = [
 
 [[package]]
 name = "ic-wire"
-version = "0.34.5"
+version = "0.34.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4c62a6d6919166367fa10b9af92146cf7fd28915c2d714c55dc270a2ef98fac2"
+checksum = "da4ad4e66313bdf6866f8378320a8b385e95a66d04ac799d653b84463a6656e2"
 dependencies = [
  "bytemuck",
  "ic-platform-types",
@@ -480,9 +480,9 @@ dependencies = [
 
 [[package]]
 name = "ic-wire-derive"
-version = "0.34.5"
+version = "0.34.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "90b332e825407ec27ca8b29871cbc9c6a4557aeeed722bf7dcc2d65e788be157"
+checksum = "69b9f734f33c4b741b3c9cc86e556bba62ae2c57ce5ea4d12db3d7ecd45c0ccf"
 dependencies = [
  "proc-macro2",
  "quote",
