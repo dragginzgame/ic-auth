@@ -5,9 +5,9 @@ apply alongside the product constraints below. Tooling 0.47.3 is authenticated
 by `.toko-tooling.snapshot`; [developer tooling](docs/development/tooling.md)
 describes Cargo-based admission and focused checks.
 
-Read README.md, docs/design/DESIGN.md, docs/design/authentication.md,
- docs/design/compatibility.md and
- docs/status/current.md before implementation.
+Read the [current handoff](docs/status/current.md), then follow the route for
+the work below. The [README](README.md#application-authentication) introduces
+the application flow and packages.
 
 - This repository is an explicitly authorized clean restart. The sibling
   `../ic-auth-legacy` is read-only reference, not an implementation destination.
@@ -49,3 +49,16 @@ Read README.md, docs/design/DESIGN.md, docs/design/authentication.md,
   package provenance and registry verification remain required.
   Production deployment, consumer migration and deletion of the original
   repository or live storage remain outside the authorized scope.
+
+## Read by task
+
+| Work | Start with | Check or follow up |
+| --- | --- | --- |
+| Issuer or receiver checkpoints and stable upgrades | [Checkpoint lifecycle and limits](docs/design/DESIGN.md#stable-upgrade-checkpoints) | [Installed qualification](qualification/ic-auth-host-conformance/README.md) for reopen, enrollment and rollback |
+| Browser login, admission or logout | [Browser admission and recovery](packages/client/README.md#credential-retrieval-and-admission) | [Journal guarantees](packages/client/README.md#journal-and-lifetime-guarantees) or [logout and cleanup](packages/client/README.md#logout-and-cleanup), as applicable |
+| Wire, signed-claims or persisted-contract transition | [Compatibility and transition requirements](docs/design/compatibility.md) | [Current protocol contracts](docs/design/DESIGN.md#4-current-protocol-contracts) and [Wire conformance](docs/development/wire-boundary.md) for affected callers and fixtures |
+| Release or publication | [Publication scope and validation](docs/development/publication.md) | [Baseline release rules](TOKO-TOOLING.md#release-commands) for delivery and recovery |
+
+For other changes, open the owning boundary from the [developer tooling
+guide](docs/development/tooling.md#setup-and-focused-checks). Follow additional
+sections when the change reaches those boundaries.

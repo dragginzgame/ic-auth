@@ -2,6 +2,13 @@
 
 The `auth` group covers `ic-auth`. Its separate ledger follows [0.48.7](../history.md#0487---2026-11-19).
 
+## [0.57.3] - Unreleased
+
+### 📚 Documentation
+
+- Introduce Auth through the issuer, receiver, and application flow, with a maintained browser example and checkpoint guidance. [Auth #26 — Introduce IC Auth through the application flow](https://github.com/dragginzgame/ic-auth/issues/26)
+- Route agent reading directly to the checkpoint, browser login, contract transition, and release guides. [Auth #27 — Route agent reading by authentication task](https://github.com/dragginzgame/ic-auth/issues/27)
+
 ## [0.57.2] - 2026-12-02
 
 ### 🔧 Changed

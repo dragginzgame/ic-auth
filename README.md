@@ -1,134 +1,60 @@
 # IC Auth
 
-A clean restart of IC Auth around its current application-authentication design.
-Stateful Auth uses stable upgrade checkpoints. The `receiver-stable` and
-`issuer-stable` Cargo features select the owner roles. Each owner uses
-a dedicated, host-supplied `ic-storage` allocation. See the
-[upgrade lifecycle and size limits](docs/design/DESIGN.md#stable-upgrade-checkpoints).
-The pre-recode implementation imposes no Wire/API compatibility obligation.
-One current contract is qualified by independent fixtures and Rust/browser checks;
-historical sources remain provenance, not executable test dependencies.
+IC Auth provides application authentication libraries for the Internet Computer.
+The issuer issues a portable credential for a browser login. Each receiver
+admits that credential into a caller-bound session. The application uses the
+session when serving protected operations and owns account linking, role policy,
+and resource permissions. See the [authentication ownership guide](docs/design/authentication.md#ownership).
 
-**Status: receiver and issuer libraries with stable checkpoints, and partial browser lifecycle.**
-The three product crates own passive protocol types, exact Wire contracts and Auth
-verification/state transitions. Platform owns cryptographic primitives; Canic owns
-application endpoint wiring. Auth installs no endpoints or replacement executor.
-The receiver retains bounded session/replay/device state; the issuer retains
-issuance/renewal intents and exact-result reconciliation. Both preserve host-owned
-transaction boundaries and refuse recovery by resetting lost volatile state.
+## Application authentication
 
-The private browser package implements durable local invalidation, credential
-retrieval, coalesced receiver readiness/admission, guarded ordinary calls, scheduled
-cleanup and host-owned key disposal. Its shared HTTP transport uses Platform's
-certified update path. Complete consumer integration and external signer recovery
-remain open. See the
-[current handoff](docs/status/current.md) for present capability and evidence limits.
+1. **Issue a credential.** The issuer binds the login to the browser principal
+   and retains issuance and renewal results so an interrupted browser can recover
+   an existing result. The host supplies account authentication and signing.
+2. **Admit it at a receiver.** The receiver checks the proof against trusted
+   enrollment, verifies the caller binding, and applies its session and scope
+   policy. Canic owns endpoint wiring and supplies the authenticated caller,
+   trusted time, and transaction boundaries. The receiver authorizes ordinary
+   calls from its local session.
+3. **Use the browser session.** The private browser client uses `establishSession`
+   to retrieve the credential and admit it at the receiver. Its `SessionCoordinator`
+   checks readiness before a protected call. The login journal retains
+   reconciliation and logout progress. Follow the [browser admission guide](packages/client/README.md#credential-retrieval-and-admission).
+4. **Preserve state on upgrades.** Select `issuer-stable` for an issuer and
+   `receiver-stable` with a verifier for a receiver. Give each owner a dedicated
+   host-owned `ic-storage` lease. Seal before upgrade and reopen from the same
+   lease afterward. See the [checkpoint lifecycle, limits, and host obligations](docs/design/DESIGN.md#stable-upgrade-checkpoints).
 
-Release versions are Auth 0.57.2, Auth Wire 0.54.0 and protocol-types 0.45.0.
-The three product crates are authorized for crates.io publication. Qualification
-crates retain `publish = false`; the browser client 0.2.0 remains private.
-Production deployment and consumer cutover require separate approval.
-See the [publication scope](docs/development/publication.md) for dependency order
-and package exclusions.
+The maintained [installed browser journey](packages/client/README.md#http-trust-boundary-and-evidence)
+uses a combined issuer/receiver fixture to demonstrate issuance recovery,
+admission, a protected write, and logout. Run `make qualify-client-http` with
+[prepared PocketIC and Chromium](docs/development/tooling.md#installed-auth-qualification).
+The [current status](docs/status/current.md) records qualification and remaining
+production acceptance.
 
-- [Architecture and qualification plan](docs/design/DESIGN.md)
-- [Design and ownership overview](docs/design/authentication.md)
-- [Compatibility and acceptance](docs/design/compatibility.md)
-- [Current handoff](docs/status/current.md)
-- [Developer tooling and focused checks](docs/development/tooling.md)
+## Packages
 
-Run `make help`, `make toko-tooling-check`, and `make deps-list` from the root.
-`make install-tools` prepares the pinned tools; `make tools-check` verifies them.
-`make test-request`, `make test-claims` and `make test-wire` exercise the implemented contracts;
-`make lint-protocol`, `make doc-protocol` and `make check-protocol-wasm`
-cover their other focused checks.
-The shared `make deps-update` maintains the lock; `toko-cloc -d 1` reports source
-and test counts. See the [request boundary](docs/development/request-boundary.md)
-and [claims boundary](docs/development/claims-boundary.md) for evidence and scope.
-The [Wire boundary](docs/development/wire-boundary.md) records native budget and
-current generated-browser checks. `make qualify-wire` runs native resource checks;
-`make qualify-wire-browser` needs Node 24.21.0 and independently assembles all
-37 current fixtures without a legacy checkout.
-The [Ed25519 verification boundary](docs/development/verification-boundary.md)
-records protected inputs, refusal/charging order and independent signatures.
-Run `make test-verification` for its focused strict-verification checks.
-The [certified issuer boundary](docs/development/certified-issuer-boundary.md)
-records that component's scope and real certificate fixtures;
-`make qualify-certified-issuer` runs those checks.
-The [delegation encoding boundary](docs/development/delegation-encoding-boundary.md)
-records root signing commitments and fixtures; run `make test-delegation-encoding`.
-The [root verification boundary](docs/development/root-delegation-boundary.md)
-records enrollment, grant binding and proof limits; run `make qualify-root-delegation`.
-The [complete certified boundary](docs/development/certified-verification-boundary.md)
-records the combined path and independent cryptographic evidence; run
-`make qualify-certified qualify-shared-verification`.
-`make test-wire-projection qualify-wire-admission` covers consuming Wire/domain
-projection and real proofs through the verifier; Canic still owns endpoint wiring.
-`make test-session-policy` checks role-specific narrowing and captured lease
-ceilings shared by both verifiers; see the [request boundary](docs/development/request-boundary.md).
-`make test-receiver-policy` covers [read/retry and login decisions](docs/development/receiver-policy-boundary.md)
-over bounded facts, including independent proof-expired retry and replacement fixtures.
-`make test-admission-capacity test-credential-profile` checks physical capacity
-accounting and protected proof dispatch. `make test-memory` exercises the
-[memory receiver](docs/development/memory-receiver-boundary.md) with real Ed25519
-and certified proofs. Select `receiver-memory` together with at least one complete
-verification feature. Host inputs and transaction/recovery custody remain explicit.
-For a fresh receiver, start with `MemoryConfig::starting_profile(audience, enrollment)`,
-adjust any resource limits, then pass the config and trusted time to
-`MemoryReceiver::new_fresh`. The host still establishes enrollment and selects
-role, eligibility and scope for each operation.
-Import receiver host inputs, limits, errors and inspection results from
-`ic_auth::receiver_memory`; policy fact assembly and decisions are private.
-The certified qualification now covers independent issuers/devices/receivers,
-replacement, renewal, logout and enrollment changes using independent signed fixtures.
+| Package | Responsibility | Published version |
+| --- | --- | --- |
+| [`ic-auth`](crates/ic-auth/README.md) | Proof verification and bounded issuer and receiver state | 0.57.2 |
+| [`ic-auth-wire`](crates/ic-auth-wire/README.md) | Wire schemas and generated browser codecs | 0.54.0 |
+| [`ic-auth-protocol-types`](crates/ic-auth-protocol-types/README.md) | Validated protocol values | 0.45.0 |
 
-`make test-issuer` checks the issuer's capacity reservation,
-single dispatch, lost-response reconciliation, stale-callback refusal, browser
-renewal, sequence watermarks, retained results, bounded pruning and certified
-publication failure containment. `issuer-memory` builds
-independently of receiver/verifier features; the
-host owns account authentication, entropy, approval, signing and transactions.
-For browser-authenticated issuer logout, call
-`MemoryIssuer::revoke_browser(caller, account, login_epoch, login_id, now_ns)`.
-The host supplies the actual caller/time; account/login fields only select the
-retained binding. Auth checks the browser key and revokes that login synchronously,
-fencing pending completion and renewal while retaining exact result evidence.
-The returned original login deadline is metadata, not acknowledgement from another
-receiver. Account-authorized revocation remains `revoke`. Missing/pruned bindings
-refuse; missing state cannot establish logout.
-Canic owns the issuer endpoint, codec and browser adapter in
-[Canic #16](https://github.com/dragginzgame/canic/issues/16); this adds no Canic
-dependency or issuer endpoint to Auth Wire.
-Expired rows remain charged until explicit pruning after their captured retention
-deadline. Pruning preserves referenced logins and closes consumed-ID epochs;
-certified witnesses remain host-owned and are refreshed without republishing
-completed claims. `make qualify-host` checks actual installed issuer rollback,
-certificates and upgrade-loss closure with a prepared PocketIC server. See
-[host evidence and limits](qualification/ic-auth-host-conformance/README.md).
-Receiver checks also cover admission/logout/application rollback, normal refusal
-charging and closed upgrade loss. A real installation-bound authority call now
-checks reply binding, terminal single-key revocation and atomic callback publication.
-Auth's installed checks use one simulated subnet. Canic now documents its own
-Root enrollment, overlapping-refresh and authority-loss qualification; see the
-[pinned consumer handoff](docs/design/compatibility.md#pinned-canic-consumer-evidence).
-Those consumer-reported results do not establish production challenge/refresh policy.
+The [browser client](packages/client/README.md) and the qualification packages
+are private. See the [publication guide](docs/development/publication.md) for
+release validation and scope.
 
-The private [browser client](packages/client/README.md) exposes a lifecycle-only
-`LoginJournal` handle plus `retrieveCredential`, `establishSession`, `cleanupOnce`
-and `httpUpdateTransport`. Journal stages and the bounded signing helper remain
-internal. `make test-client` checks types, SDK signing, codecs, HTTP binding and
-API boundaries; `make test-client-journal` checks native IndexedDB and cross-tab
-behavior. `make check-client-generated` checks adopted Wire output.
-`make qualify-client-http` checks certified replies, wrong-root/tamper/replay
-refusal and a complete fixed-fixture journey from issuance reconciliation through
-admission, a protected write and logout. All run on one subnet. Production Canic
-wiring, multi-receiver coordination and browser lifecycle acceptance remain open.
+## Development
 
-The objective is less maintained state and clearer ownership, not a promised
-zero-debt result or a line-count quota. Keep rejection, atomicity and recovery
-proofs when replacing implementation. Do not copy the old release system, task
-history or compatibility layers merely because they exist.
+Run these checks from the repository root with the [pinned tools prepared](docs/development/tooling.md#setup-and-focused-checks).
 
-Source provenance: `dragginzgame/ic-auth-legacy`, commit
-`e52a40be75dd9809d0528189d84b43fe96952ad9`. See `reference.sha256` for the selected
-reference files. Licensing is retained in [LICENSE.md](LICENSE.md).
+```sh
+make tools-check
+make test-request test-claims test-wire
+```
+
+Use the [architecture guide](docs/design/DESIGN.md) for protocol and state-machine
+details, the [compatibility guide](docs/design/compatibility.md) for contract
+transitions, and the [developer tooling guide](docs/development/tooling.md) for
+focused checks. Source origin and retained fixtures are documented in
+[historical provenance](docs/design/compatibility.md#current-contract-and-historical-provenance).
