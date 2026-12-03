@@ -4,6 +4,11 @@ The `auth` group covers `ic-auth`. Its separate ledger follows [0.48.7](../histo
 
 ## [0.57.3] - Unreleased
 
+### 🔧 Changed
+
+- Adopt Toko Tooling 0.47.5 so `toko-cloc --docs .` ranks tracked Markdown files by nonblank lines.
+- Select IC Storage 0.80.9 and IC Wire 0.34.8 in both workspaces and IC Testkit 0.111.1 in qualification.
+
 ### 📚 Documentation
 
 - Introduce Auth through the issuer, receiver, and application flow, with a maintained browser example and checkpoint guidance. [Auth #26 — Introduce IC Auth through the application flow](https://github.com/dragginzgame/ic-auth/issues/26)

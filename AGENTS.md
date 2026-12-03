@@ -1,8 +1,8 @@
 # IC Auth
 
 Read the installed [Toko Tooling baseline](TOKO-TOOLING.md). Its common rules
-apply alongside the product constraints below. Tooling 0.47.3 is authenticated
-by `.toko-tooling.snapshot`; [developer tooling](docs/development/tooling.md)
+apply alongside the product constraints below. The [snapshot receipt](.toko-tooling.snapshot)
+records the installed tooling version. [Developer tooling](docs/development/tooling.md)
 describes Cargo-based admission and focused checks.
 
 Read the [current handoff](docs/status/current.md), then follow the route for

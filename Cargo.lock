@@ -441,9 +441,9 @@ dependencies = [
 
 [[package]]
 name = "ic-storage"
-version = "0.80.8"
+version = "0.80.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "df3df3d6faf418be51847db149a0643c92bb5f78aa1472b4e7a1ea32ab1df186"
+checksum = "62df5e38364bd60b667d3b3eee52f4e3ba7975eb7ef8a710e807201b7242c12f"
 dependencies = [
  "ic-platform-runtime",
  "serde",
@@ -465,9 +465,9 @@ dependencies = [
 
 [[package]]
 name = "ic-wire"
-version = "0.34.6"
+version = "0.34.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "da4ad4e66313bdf6866f8378320a8b385e95a66d04ac799d653b84463a6656e2"
+checksum = "a6944a1b29134b4a9d623c3dc4520a61f07061198d48d522e168e9768395c7d2"
 dependencies = [
  "bytemuck",
  "ic-platform-types",
@@ -480,9 +480,9 @@ dependencies = [
 
 [[package]]
 name = "ic-wire-derive"
-version = "0.34.6"
+version = "0.34.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "69b9f734f33c4b741b3c9cc86e556bba62ae2c57ce5ea4d12db3d7ecd45c0ccf"
+checksum = "8c90cad009d11573b500d49d5ea6e202d8e1803e16415e69c6ece59295532122"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -819,9 +819,9 @@ dependencies = [
 
 [[package]]
 name = "toko-tooling"
-version = "0.47.3"
+version = "0.47.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b8dcc39cae39b49b29aacb7498f32d7b004b0b1aea97e1763f27be9b46e1a968"
+checksum = "87229a77e2ccb49159f3cfc5adbaa2c2a01ad8a6473a34608a863771e56490d4"
 
 [[package]]
 name = "typenum"

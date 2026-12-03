@@ -1,7 +1,7 @@
 # Installed Auth qualification
 
 `make qualify-host` exercises volatile state, stable upgrades and resource costs
-through IC Testkit 0.111.0 and its PocketIC 16.1.0 client.
+through IC Testkit 0.111.1 and its PocketIC 16.1.0 client.
 The harness uses IC Build to build the release Wasm fixture once per process
 and install its owned, hash-checked bytes in every case. Build owns the private target directory and artifact capture. The locked IC Build
 0.87.6 invokes Cargo with `--locked --offline` internally, so the fixture requires

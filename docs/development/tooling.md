@@ -9,11 +9,11 @@ stay in the product crates.
 
 ## Installed selection
 
-Toko Tooling **0.47.3** is selected by Cargo and installed through its authenticated
+Toko Tooling **0.47.5** is selected by Cargo and installed through its authenticated
 exporter. Cargo.lock and `.toko-tooling.snapshot` identify archive SHA-256
-`b8dcc39cae39b49b29aacb7498f32d7b004b0b1aea97e1763f27be9b46e1a968`.
+`87229a77e2ccb49159f3cfc5adbaa2c2a01ad8a6473a34608a863771e56490d4`.
 The release source is
-[`5944f79a6b461cb01ae2aa3fbc227dbb05467ba3`](https://github.com/dragginzgame/toko-tooling/tree/5944f79a6b461cb01ae2aa3fbc227dbb05467ba3).
+[`d7a8a006fe42cac7a38a65724d550affb909b93d`](https://github.com/dragginzgame/toko-tooling/tree/d7a8a006fe42cac7a38a65724d550affb909b93d).
 Do not hand-edit the receipt or installed vendor files.
 
 The executable selections are `make/consumer.mk`, `make/cargo-dependencies.mk`,
@@ -315,6 +315,7 @@ make deps-list
 make deps-update
 make deps-update DEPENDENCY_PACKAGE=toko-tooling
 toko-cloc -d 1
+toko-cloc --docs .
 ```
 
 `deps-list` shows the independent `auth`, `wire` and `protocol-types` release groups.
@@ -325,8 +326,9 @@ manifest requirements or roll back earlier lock changes. Review the locks.
 The exact Toko pin changes only by deliberate selection; after updating that pin
 and lock, use `make toko-tooling-preview` and `make toko-tooling-update`.
 
-`toko-cloc` selects the current checkout's reporter and reports both workspaces
-when present. There is no `make cloc` alias. The repository-local launcher is
+`toko-cloc` selects the current checkout's reporter and reports both Rust
+workspaces when present. Use `--docs .` to rank tracked Markdown files in Auth by
+nonblank line count. The repository-local launcher is
 `bash vendor/toko-tooling/scripts/dev/toko-cloc`. For direct prepared-tool use:
 
 ```sh
