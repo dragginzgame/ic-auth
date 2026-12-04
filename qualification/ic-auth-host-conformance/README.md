@@ -1,11 +1,10 @@
 # Installed Auth qualification
 
 `make qualify-host` exercises volatile state, stable upgrades and resource costs
-through IC Testkit 0.111.1 and its PocketIC 16.1.0 client.
-The harness uses IC Build to build the release Wasm fixture once per process
-and install its owned, hash-checked bytes in every case. Build owns the private target directory and artifact capture. The locked IC Build
-0.87.6 invokes Cargo with `--locked --offline` internally, so the fixture requires
-locally available dependencies even when the caller permits network access.
+through IC Testkit. IC Build builds the release Wasm fixture once per process.
+It keeps Cargo locked and inherits the caller's Cargo network mode. Prefetch
+dependencies for offline runs. See the [qualification lockfile](../Cargo.lock)
+for exact dependency versions.
 Start a prepared PocketIC 16.x server and supply its URL; the target never
 downloads or launches a server. For example, run `pocket-ic --port 4943` in a
 separate terminal and use `http://127.0.0.1:4943` in place of the URL below:
@@ -15,7 +14,7 @@ POCKET_IC_SERVER_URL=http://127.0.0.1:PORT make qualify-host
 make lint-host
 # To select only receiver cases:
 POCKET_IC_SERVER_URL=http://127.0.0.1:PORT make qualify-host HOST_TEST_FILTER=receiver::
-# To select the authenticated enrollment case:
+# To select the enrollment module, including stable upgrade and renewal cases:
 POCKET_IC_SERVER_URL=http://127.0.0.1:PORT make qualify-host HOST_TEST_FILTER=enrollment::
 ```
 
@@ -49,7 +48,7 @@ against the prepared server.
 
 The harness owns each Testkit instance and deletes it at completion; the caller
 owns the prepared server. PocketIC exposes a loopback gateway
-and advances real time. Host Process 0.80.2 owns the direct Node child, with a
+and advances real time. Host Process owns the direct Node child, with a
 90-second deadline and 64 KiB per output stream. Playwright owns Chromium's
 separate group and closes it in the runner's `finally`; forced descendant cleanup
 after a killed Node process is not claimed. Node reuses the existing
@@ -102,17 +101,16 @@ Production Canic wiring, key disposal and broader renderer recovery remain separ
 acceptance gates. The separate five rollback/loss cases still
 run through `make qualify-host` without requiring a browser.
 
-The Rust toolchain must include `wasm32-unknown-unknown`; both workspaces' locked
-dependencies must already be fetched. Node 24.21.0 generates the independent
+The Rust toolchain must include `wasm32-unknown-unknown`. Node 24.21.0 generates the independent
 Ed25519 host vectors before each installed run. The Make target supplies absolute
 Cargo/rustc paths from rustup and the fixture's exact Cargo package identity.
 Build scratch belongs under `qualification/target/host-build/`; Build removes
-its private child before returning success. Host FS 0.80.2 opens the scratch
-parent and vector file through held directories; Host Artifacts 0.80.2 bounds
+its private child before returning success. Host FS opens the scratch
+parent and vector file through held directories. Host Artifacts bounds
 the vector read to 32 KiB. Tests are ignored in ordinary Cargo runs because they
 require the explicit build/server setup. They are not yet part of hosted CI.
 
-The fixture uses Platform's supported standalone entrypoints and IC Wire 0.24.2.
+The fixture uses Platform's supported standalone entrypoints and published IC Wire.
 Its control identities are test-only and do not replace Auth endpoint identities.
 Canic still owns production application wiring; this is not full Canic integration.
 All new source is test code, classified through Toko LOC metadata. Rust product source,
@@ -172,11 +170,9 @@ entropy, production refresh scheduling, complete multi-entry validation and
 recovery remain separate obligations. No state borrow crosses the await, and no
 new executor or cryptography is introduced.
 
-All fixture canisters share one simulated subnet. The harness uses PocketIC's
-single NNS/root subnet because its public `root_key()` API needs that subnet for
-certificate verification. No application canister calls across a subnet boundary;
-this is not a recommendation to deploy Auth on NNS. The enrollment test asserts
-both canisters share the same subnet and the topology contains exactly one.
+The enrollment case asserts that both canisters share its single NNS/root subnet.
+PocketIC's `root_key()` API supplies the certificate trust root in that setup.
+The separate delegated issuer case uses both an NNS and an application subnet.
 
 This Auth fixture does not exercise installed late/overlapping replies. Canic's
 separate Root/receiver qualification now reports overlapping-refresh and expiry

@@ -1,7 +1,6 @@
 # Authentication design
 
-The detailed [architecture and qualification sequence](DESIGN.md) owns the
-replacement plan. This overview summarizes its behavior and ownership boundaries.
+See the [architecture](DESIGN.md) for protocol and qualification details.
 
 ## Required behavior
 
@@ -18,10 +17,9 @@ logout denial and bounded retention. Renewal never extends the original absolute
 login deadline. Issuer signing operations retain intent/completion/recovery state;
 external signing success must not be inferred from an interrupted response.
 
-The private browser admission/logout coordinator remains in replacement scope:
-SDK identity and issuer boundaries are injected; unknown issuance and durable
-logout uncertainty must survive interruption. No production wallet issuer or
-service is implied by these contracts.
+The private browser coordinator receives SDK identity and issuer adapters from
+the host. Its journal retains uncertainty about issuance and logout across
+interruption.
 
 ## Ownership
 
@@ -31,8 +29,8 @@ service is implied by these contracts.
 | Wire adapter | Existing bounded methods and domain projections; generated browser codecs |
 | Auth verification | Canonical bytes, protected verifier selection, proof checks and work budgets |
 | Session engine | One set of authorization, replacement, retry and revocation rules |
-| Volatile backend | Indexed bounded memory state and explicit loss/recovery semantics |
-| Future persistence backend | Qualified published `ic-storage` integration, with backend-specific admission and host rollback |
+| Heap state | Bounded indexes for ordinary issuer and receiver operations |
+| Upgrade checkpoints | Postcard payloads in host-owned `ic-storage` leases |
 | Issuer state | Bounded login, issuance/renewal intent, completion and recovery semantics |
 | Host | Authenticated caller, trusted clock, enrollment, atomic transaction and certification root |
 | Application | Users, account linking, role policy and resource ownership |
@@ -99,10 +97,9 @@ Auth retains the journal and makes no claim of all-copy key erasure.
 
 ## Deliberate exclusions
 
-No Canic fleet policy, Toko records, Solana RPC, new wallet-login service or custom
-cryptography. No release automation, npm publication or deployment machinery until
-there is a qualified replacement to deliver. Exclude historical compatibility
-readers and old token flows; incompatible stored backing must refuse without reset.
+Auth excludes Canic fleet policy, Toko records, Solana RPC, wallet-login services,
+and custom cryptography. Incompatible backing refuses without a reset. See the
+[publication guide](../development/publication.md) for current release scope.
 
 ## Receiver recovery after complete volatile loss
 
@@ -159,10 +156,8 @@ its `authorize` projection and requires the application's 16-byte ID format.
 Missing or malformed data confers no registered-user authority. Each endpoint
 uses the verified local session. The browser also receives a copy for display.
 
-Upgrade receivers before issuing extended credentials. Deploy the updated Wire
-session-read and admission reply codecs together with their clients. Success
-replies append optional length-prefixed bytes. Existing stable checkpoints
-reopen with absent extensions. Extended checkpoints use the same memory leases.
+The session-read and admission replies include the optional extension. For
+upgrade decisions, see the [current transition requirements](compatibility.md#portable-claims-v1-cut).
 
 ### Selecting the issuer epoch
 

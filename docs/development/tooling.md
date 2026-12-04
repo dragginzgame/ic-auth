@@ -9,11 +9,11 @@ stay in the product crates.
 
 ## Installed selection
 
-Toko Tooling **0.47.5** is selected by Cargo and installed through its authenticated
+Toko Tooling **0.47.7** is selected by Cargo and installed through its authenticated
 exporter. Cargo.lock and `.toko-tooling.snapshot` identify archive SHA-256
-`87229a77e2ccb49159f3cfc5adbaa2c2a01ad8a6473a34608a863771e56490d4`.
+`7c5c3b933f0dfd2991fccb69e2b792f8b5327cc36043deab48564eba64d0b8fb`.
 The release source is
-[`d7a8a006fe42cac7a38a65724d550affb909b93d`](https://github.com/dragginzgame/toko-tooling/tree/d7a8a006fe42cac7a38a65724d550affb909b93d).
+[`52f51d71962b98f6fd2e4b01892288ad4a78159b`](https://github.com/dragginzgame/toko-tooling/tree/52f51d71962b98f6fd2e4b01892288ad4a78159b).
 Do not hand-edit the receipt or installed vendor files.
 
 The executable selections are `make/consumer.mk`, `make/cargo-dependencies.mk`,
@@ -36,7 +36,7 @@ owners and guarantees; dependency adoption does not trigger publication.
 | Dependency adoption | Cargo locked graphs; Auth product/qualification, Wasm and installed targets below | Changed supplier capabilities; qualify each affected workspace and execution boundary |
 | Repository CI | `.github/workflows/ci.yml` | Push/PR inputs; required native hosts and redacted security checks |
 | Release validation | Auth's selected product, qualification and installed checks | Authorized release; one planned validation pass for the affected product and consumers |
-| Publication | Exact-package Cargo commands in [publication scope](publication.md) | Authorized upload; fresh final-source, archive and registry admission |
+| Publication | [Exact-package Cargo commands](publication.md#package-and-publish) | Authorized upload; fresh final-source, archive and registry admission |
 | Recovery | Diagnose retained failing-phase logs and rerun its affected command | Failed phase; changed inputs invalidate affected prior results |
 
 No shared release adapter is installed yet. The documented direct Cargo release
@@ -217,9 +217,10 @@ Node 24.21.0 runs erasable TypeScript directly;
 no product build or registry delivery is introduced.
 The local check uses Node's test runner with isolation disabled so individual
 cases are reported. `IC_AUTH_BROWSER_EXECUTABLE=/absolute/path/to/chromium make
-test-client-journal` runs fifty-eight native IndexedDB cases in an ephemeral two-tab
-profile. Set `IC_AUTH_CLIENT_SUITE=journal`, `issuance`, `transport`, `admission`,
-`cleanup`, `logout`, `http` or `readiness` for a focused group; the default runs all eight.
+test-client-journal` runs the non-installed browser groups in a disposable
+Chromium profile. Set `IC_AUTH_CLIENT_SUITE` to select a focused group such as
+`journal`, `issuance`, `admission`, `logout` or `readiness`. The installed HTTP
+and application journey groups run through `qualify-client-http`.
 The twelve readiness cases cover coalescing, independent receivers, shared renewal,
 64-operation admission, expiry retry bounds, reopening, explicit clock mapping,
 logout fencing, timeout capacity release and captured identity/destination bindings.
@@ -235,15 +236,14 @@ Generated scratch stays under `target/client-wire/`. See
 ## Installed Auth qualification
 
 `POCKET_IC_SERVER_URL=http://127.0.0.1:PORT make qualify-host` supplies prepared
-tool paths and the fixture's Cargo identity to IC Build. The harness builds release Wasm once per process and installs
-the owned bytes for issuer, receiver, enrollment, upgrade and cost tests on one simulated subnet with the provided
-PocketIC 16.x server through Testkit. `make lint-host` checks its native harness
+tool paths and the fixture's Cargo identity to IC Build. The harness builds
+release Wasm once per process and installs it through Testkit on the supplied
+PocketIC server. `make lint-host` checks its native harness
 and Wasm fixture. These are explicit local gates; the hosted aggregate does not
 run them or provision a server. `HOST_TEST_FILTER=receiver::` selects only the
-receiver cases, including an intact-receiver control for valid proofs;
-`HOST_TEST_FILTER=enrollment::` selects the authority-call/callback case. Node
-24.21.0 regenerates independent host-time vectors before the tests. Host FS and
-Host Artifacts 0.80.2 own held-file access and bounded vector reads. See [evidence and prerequisites](../../qualification/ic-auth-host-conformance/README.md).
+receiver cases. `HOST_TEST_FILTER=enrollment::` selects the enrollment module,
+including authority callbacks, stable upgrades, and renewal recovery. See
+[host prerequisites and topology](../../qualification/ic-auth-host-conformance/README.md).
 
 `POCKET_IC_SERVER_URL=http://127.0.0.1:PORT IC_AUTH_BROWSER_EXECUTABLE=/absolute/path/to/chromium make qualify-client-http`
 selects the separate installed HTTP harness. Five Chromium cases check real SDK
@@ -350,12 +350,12 @@ depend on qualification packages. The selected published Wire supplies the codec
 historical codec captures survive only as frame/threshold provenance.
 Strict Ed25519 cases run through Platform under `test-verification`. Neither
 workspace deliberately enables a legacy scalar mode or directly depends on Dalek.
-Certified-only consumers use `certified-issuer-verification` without Ed25519;
-certificate signing/encoding fixtures and range builders stay qualification-only.
-Root-only consumers use `root-delegation-verification` for Platform ECDSA without
-selecting BLS or Ed25519. Complete `certified-verification` composes root/issuer
-checks with shared context and charging, without selecting the Ed25519 verifier.
+A certified-only receiver enables `receiver-stable` and `certified-verification`.
+The latter composes both proof checks and owns shared context and charging.
+Component callers can select `certified-issuer-verification` for issuer
+signatures or `root-delegation-verification` for root ECDSA. Certificate signing
+fixtures and range builders stay qualification-only.
 
 See the reviewed upstream
-[adoption guide](https://github.com/dragginzgame/toko-tooling/blob/08d63df7661910554ef72980037f55edd914aba0/docs/adoption/consuming-snapshots.md)
-and [LOC setup](https://github.com/dragginzgame/toko-tooling/blob/08d63df7661910554ef72980037f55edd914aba0/docs/fleet/fleet-tools.md#cargo-workspace-loc-report).
+[adoption guide](https://github.com/dragginzgame/toko-tooling/blob/3521358185ba74fd0679450c09b3904315e9ef19/docs/adoption/consuming-snapshots.md)
+and [LOC setup](https://github.com/dragginzgame/toko-tooling/blob/3521358185ba74fd0679450c09b3904315e9ef19/docs/fleet/fleet-tools.md#cargo-workspace-loc-report).

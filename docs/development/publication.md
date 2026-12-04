@@ -1,8 +1,7 @@
 # Crates.io publication scope
 
-The latest Auth publication is 0.57.2. It uses published protocol types 0.45.0.
-Auth Wire remains at 0.54.0. The checkout now selects IC Storage 0.80.9 and
-IC Wire 0.34.8 within the published dependency requirements.
+See the [package table](../../README.md#packages) for published versions and the
+[product lockfile](../../Cargo.lock) for the checkout's supplier selections.
 
 | Product crate | Published responsibility | In-repository prerequisite |
 | --- | --- | --- |
@@ -37,10 +36,11 @@ crates.io name ownership and existing versions then; this plan does not claim
 that any name or version is currently available. Confirm each upload before
 publishing its dependents.
 
-This release uses Cargo directly with exact package selectors, locked dependencies
-and all features. No local publication automation is installed. Future shared
-entrypoints must be adopted through the authenticated Toko exporter. Production deployment, consumer migration and live-storage changes
-remain separate from crates.io delivery. The stable features use published `ic-storage` as an optional dependency.
+Auth uses direct Cargo publication. The shared release Make targets are opt-in
+and absent from this checkout. The [baseline release rules](../../TOKO-TOOLING.md#release-commands)
+govern validation and recovery. Crates.io delivery covers the selected product
+packages. Production deployment, consumer migration and live-storage changes
+require separate authorization.
 
 ## Validation and recovery sequence
 
@@ -66,12 +66,29 @@ Retain supported-host CI evidence separately; a local Linux pass does not qualif
 macOS. Select narrower release scope only when all affected consumers and required
 guarantees are accounted for.
 
-After validation, perform the final-source and archive checks described above for
-each changed publishable package, then upload in dependency order and verify the
-registry artifacts. Archive tests establish the shipped package's behavior; they
-do not require another full workspace/installed pass solely because an upload is
-next. CI success, timing logs and compiler-cache hits are not transferable release
-proofs. No automatic evidence reuse or resume is installed.
+### Package and publish
+
+After validation, package the clean release commit and inspect its archive.
+The commands select Auth. Substitute the exact package name for another
+approved release group.
+
+```sh
+cargo package --locked --all-features -p ic-auth
+```
+
+Check the contents and VCS metadata in `target/package/`, then test the extracted
+archive outside the workspace with `cargo test --locked --all-features`. After
+the archive passes, push the prepared release commit and tag to GitHub and
+verify the remote refs. With its prerequisites on crates.io, publish the same
+version:
+
+```sh
+cargo publish --locked --all-features -p ic-auth --registry crates-io
+```
+
+Verify the downloaded archive against the tested package and the registry
+checksum, then compile a consumer against the published versions. Archive tests
+cover shipped source separately from the workspace and installed checks.
 
 On failure, retain the original logs and inspect the failed phase. A setup failure
 needs setup recovery; a validation failure needs the affected checks after repair.

@@ -2,17 +2,18 @@
 
 The `auth` group covers `ic-auth`. Its separate ledger follows [0.48.7](../history.md#0487---2026-11-19).
 
-## [0.57.3] - Unreleased
+## [0.57.3] - 2026-12-04
 
 ### 🔧 Changed
 
-- Adopt Toko Tooling 0.47.5 so `toko-cloc --docs .` ranks tracked Markdown files by nonblank lines.
-- Select IC Storage 0.80.9 and IC Wire 0.34.8 in both workspaces and IC Testkit 0.111.1 in qualification.
+- Adopt Toko Tooling 0.47.7. Use `toko-cloc --docs .` to rank tracked Markdown files by nonblank lines.
+- Select IC Platform 0.35.3, IC Storage 0.80.11, and IC Wire 0.34.9 in both workspaces and IC Testkit 0.111.1 in qualification.
 
 ### 📚 Documentation
 
 - Introduce Auth through the issuer, receiver, and application flow, with a maintained browser example and checkpoint guidance. [Auth #26 — Introduce IC Auth through the application flow](https://github.com/dragginzgame/ic-auth/issues/26)
 - Route agent reading directly to the checkpoint, browser login, contract transition, and release guides. [Auth #27 — Route agent reading by authentication task](https://github.com/dragginzgame/ic-auth/issues/27)
+- Correct checkpoint, verifier, and publication guidance. Point to current Wire contracts and document the scope and prerequisites of browser and host qualification.
 
 ## [0.57.2] - 2026-12-02
 

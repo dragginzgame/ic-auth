@@ -9,19 +9,16 @@ accepts them as a prepared admission.
 `ReceiverSnapshot`, `LoginSnapshot`, `LoginFacts`, `DeviceFacts`,
 `AdmissionFootprint`, retry/login decisions and their assessment functions are
 internal. There is no public backend extension interface or test-only facade.
-The policy module is compiled for the memory feature or unit tests, so codec-only
-and standalone-verifier builds do not carry an unused receiver policy surface.
-This intentionally changes the unpublished Rust API; Wire and signed bytes do
-not change. No compatibility re-export of `ic_auth::receiver_policy` is retained.
+The policy module is enabled by `receiver-stable` and is also built for unit
+tests. `ic_auth::receiver_memory` owns the public receiver API.
 
 ## Rules and state custody
 
 The memory receiver selects the caller, session, login and device facts from its
 own records and indexes. The host still supplies authenticated caller/time and
-current authority; untrusted fields cannot establish their provenance. A future
-durable backend must admit persisted corruption before invoking the private rules.
-The facts borrow/project authoritative state rather than introducing another
-login ledger or generic storage framework.
+current authority. Private policy borrows facts from those authoritative records.
+[Checkpoint reopen](../design/DESIGN.md#stable-upgrade-checkpoints) validates
+persisted records before they can serve receiver operations.
 
 Read and exact retry share current liveness, denial, generation, authority,
 single-role scope and lease checks. Changed request identity conflicts; exact retry

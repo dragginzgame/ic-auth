@@ -20,6 +20,10 @@ The outer Auth Wire frames and generated browser codecs still carry opaque claim
 
 ## Previous cuts
 
+The [Auth 0.49.0 extension rollout](../../releases/auth/CHANGELOG.md#0490---2026-11-22)
+allowed its existing checkpoints to reopen with absent extensions. This applied
+to that rollout. Auth 0.56.0 refuses predecessor checkpoints.
+
 Auth 0.55.0 uses Postcard for both owners’ private checkpoints and
 a new domain for renewal IDs. It refuses images sealed by 0.54.4 and earlier.
 Populated installations require fresh Auth state before adopting this cut.
@@ -104,8 +108,9 @@ covers eight mutation paths and requires terminal closure, not rollback or recov
 Inspection checks the 32-result/128-row bounds, one lookahead, exclusive cursors and
 no mutation. Borrowed-receipt compile-fail checks and real-proof synchronous
 application projections establish the native API boundary; copied receipts do not
-carry authority across an await. Encoded-backend corruption admission remains a
-future storage obligation.
+carry authority across an await. Native checkpoint tests cover corrupt images.
+The separate [installed qualification](../../qualification/ic-auth-host-conformance/README.md)
+covers upgrade refusal and IC rollback.
 
 The volatile issuer checks account-scoped intent identity, capacity reservation
 before effects, nonce/approval binding, original windows, sequential browser

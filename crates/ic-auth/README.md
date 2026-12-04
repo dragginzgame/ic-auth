@@ -9,7 +9,7 @@ stable-memory lease. For a canister with both roles and an Ed25519 receiver:
 
 ```toml
 [dependencies]
-ic-auth = { version = "0.52", features = ["receiver-stable", "issuer-stable", "ed25519-verification"] }
+ic-auth = { version = "0.57", features = ["receiver-stable", "issuer-stable", "ed25519-verification"] }
 ```
 
 | Owner | Cargo feature | Fresh installation |
@@ -21,7 +21,8 @@ Import the receiver types from `ic_auth::receiver_memory` and the issuer types
 from `ic_auth::issuer_memory`. Ordinary operations use the owner's heap-backed
 state. The upgrade hooks write and read the checkpoint.
 
-Auth 0.52 requires fresh IC Storage 0.80 backing for stable Auth. Storage 0.79 directories and checkpoint cells cannot reopen in place.
+For a certified-only receiver, select `certified-verification` in place of
+`ed25519-verification`. Fresh stable installations use IC Storage 0.80 backing.
 
 Give each stable owner a dedicated host-owned `ic-storage` lease. Call `seal(canister_version)`
 in pre-upgrade. In post-upgrade, reacquire the same lease and call

@@ -57,7 +57,7 @@ the application flow and packages.
 | Issuer or receiver checkpoints and stable upgrades | [Checkpoint lifecycle and limits](docs/design/DESIGN.md#stable-upgrade-checkpoints) | [Installed qualification](qualification/ic-auth-host-conformance/README.md) for reopen, enrollment and rollback |
 | Browser login, admission or logout | [Browser admission and recovery](packages/client/README.md#credential-retrieval-and-admission) | [Journal guarantees](packages/client/README.md#journal-and-lifetime-guarantees) or [logout and cleanup](packages/client/README.md#logout-and-cleanup), as applicable |
 | Wire, signed-claims or persisted-contract transition | [Compatibility and transition requirements](docs/design/compatibility.md) | [Current protocol contracts](docs/design/DESIGN.md#4-current-protocol-contracts) and [Wire conformance](docs/development/wire-boundary.md) for affected callers and fixtures |
-| Release or publication | [Publication scope and validation](docs/development/publication.md) | [Baseline release rules](TOKO-TOOLING.md#release-commands) for delivery and recovery |
+| Release or publication | [Auth publication and validation](docs/development/publication.md) | [Direct Cargo commands](docs/development/publication.md#package-and-publish) |
 
 For other changes, open the owning boundary from the [developer tooling
 guide](docs/development/tooling.md#setup-and-focused-checks). Follow additional

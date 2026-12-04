@@ -1,6 +1,8 @@
 # Architecture
 
-Status: stable checkpoint architecture. The receiver, issuer and browser owners below are implemented; the qualification sequence retains acceptance obligations, not a list of unimplemented features. See [current status](../status/current.md) for evidence and remaining consumer boundaries. This design does not authorize consumer cutover, data deletion, a new issuer service or a storage-format change.
+The receiver, issuer and browser owners below are implemented. See
+[current status](../status/current.md) for evidence and remaining consumer work.
+The original recode sequence is retained as historical qualification context.
 
 Current compatibility decision (16 November 2026, Auth #2): the maintainer
 authorized a hard cut from the pre-recode implementation and confirmed no existing
@@ -23,7 +25,10 @@ The application flow remains:
 
 A receiver does not call an issuer or repeat signature verification on every application operation. It checks its retained session against current protected authority, time, revocation, device generation and required scopes. Application account linking and resource permissions remain outside Auth.
 
-The architectural change is to make a complete receiver operation the unit of ownership. Session, replay, login denial, device replacement and accounting become one bounded transition. A stable backend should not have to reconstruct a temporary memory ledger to reuse policy. The current memory owner assembles bounded facts for private decision functions and owns publication. A future durable implementation must demonstrate its needs before any shared backend interface is introduced.
+The receiver applies session, replay, login denial, device replacement and
+accounting changes in one bounded operation. The memory owner assembles facts for
+private decisions and publishes changes. Stable checkpoints preserve that state
+across upgrades.
 
 This is a fresh implementation of selected responsibilities, not a port of the old module tree. The existing engine already shares important checks; a proposed consolidation earns its place by removing a transformation or independent invariant without losing refusal, recovery or cost guarantees.
 
@@ -35,7 +40,7 @@ Reference: [dragginzgame/ic-auth-legacy at e52a40be75dd9809d0528189d84b43fe96952
 | - | - |
 | Workspace selects Engine 0.41.1, Protocol types/Wire 0.40.1 and Rust 1.100.0 | Select the current supplier graph and qualify its actual boundaries |
 | Complete Ed25519 and certified verifiers feed one session engine | Keep one admission policy; do not introduce mechanism-specific sessions |
-| Stable receiver reconstructs at most two selected login records into a memory ledger | Keep bounded receiver facts; qualify durable behavior independently at the future milestone |
+| Stable receiver reconstructs at most two selected login records into a memory ledger | Keep bounded receiver facts and qualify checkpoint recovery independently |
 | Stable caller records already combine an active session or retained fence | Preserve this useful locality; do not create a duplicate session mirror |
 | Persistent issuer owns intents, renewal indexes and completed results | Replace its lifecycle deliberately, not with a stateless signing callback |
 | Browser package is private and includes durable admission/logout coordination | Browser uncertainty handling remains product scope |
@@ -143,7 +148,10 @@ Credential and admission writers have a 3 MiB allocation allowance. Credential-e
 
 Wire bounds, proof-domain bounds and browser retention limits are separate. For example, a bounded 64-byte signature transport field still requires exact signature length at verification. Host raw-argument admission precedes copying/decoding. Every boundary rejects truncation and trailing input according to its own contract.
 
-Generate browser codecs from the Rust-owned schema through Wire. No local runtime fork or handwritten parallel codec. Canonical signed claims are opaque bytes in this transport. [Wire definitions](https://github.com/dragginzgame/ic-auth-legacy/blob/e52a40be75dd9809d0528189d84b43fe96952ad9/crates/ic-auth-wire/src/lib.rs), [nested models](https://github.com/dragginzgame/ic-auth-legacy/blob/e52a40be75dd9809d0528189d84b43fe96952ad9/crates/ic-auth-wire/src/model.rs).
+Generate browser codecs from the Rust-owned schema through Wire. Canonical
+signed claims travel as opaque bytes. See the
+[current Wire methods](../../crates/ic-auth-wire/src/lib.rs) and
+[nested models](../../crates/ic-auth-wire/src/model/mod.rs).
 
 ## 6 Receiver state and operation model
 
@@ -234,9 +242,8 @@ The pre-recode custom commit-callback API need not be retained. Current host tra
 
 ## 9 Backends, budgets and retention
 
-The first vertical slice requires a real bounded indexed memory backend, not a full-store clone around every operation. Stable checkpoint owners use host-governed leases from published `ic-storage`. Stable-specific requirements below retain the reference's safety obligations without selecting the future supplier's physical representation.
-
-Keep a separate caller lookup from maintenance/replay indexes where the measured workload justifies it. The reference uses three receiver leases and two issuer leases; this is reference evidence, not a required layout for the future backend. Checkpoint mode uses one allocation per Auth owner.
+Ordinary calls use bounded heap indexes. Each stable owner uses one
+host-governed lease from published `ic-storage` for its upgrade checkpoint.
 
 Open validates schema, protected configuration, counts and required metadata; operations validate selected persisted records and index associations. Do not force memory records through encode/decode to imitate corruption checks. Do not trust stable bytes because a frame decoded structurally.
 
@@ -265,7 +272,7 @@ the indexed heap records and the host’s IC message transaction.
    certification state in the same upgrade transaction. Trap on any failure.
 3. In post-upgrade, call `reopen(lease, config, now_ns, canister_version)` with the original
    protected configuration, optionally raising the receiver’s global session, replay, encoded-byte or retained-device-slot ceilings within its checkpoint budget. Reopen checks the version-specific SHA-256 digest,
-   decodes the complete image with Wire resource limits, checks indexes and
+   decodes the bounded Postcard payload, checks indexes and
    accounting and consumes the checkpoint. A skipped pre-upgrade hook, malformed
    image, foreign configuration or regressing clock cannot create fresh state.
    Trap on refusal so the IC restores the old module, heap and stable memory.
@@ -288,12 +295,13 @@ adds one 32-byte commitment to its payload. Reopen verifies those commitments
 during record validation, checks issuer operation deadlines, renewal indexes and
 unique login generations, and remeasures each receiver session. These checks
 detect disagreement between independently stored fields under exclusive host custody.
-The issuer uses an 8 MiB image. The receiver uses a 128 MiB image with up to 256
-caller or replay rows per Wire frame. It stores the authoritative rows and
+The issuer caps its payload at 8 MiB. The receiver caps its payload at 128 MiB,
+with up to 256 caller or replay rows and 2 MiB per length-prefixed Postcard chunk.
+It stores the authoritative rows and
 rebuilds the slot, expiry and account indexes during reopen. The receiver checks
 configuration against the image ceiling, reserving for caller rows and framing
-on top of the session and replay budget. It recomputes row charges on reopen. Independent chunk
-limits bound Wire traversal and allocation admission. Qualify the expected
+on top of the session and replay budget. On reopen it checks row counts, exact
+chunk consumption and row charges. Qualify the expected
 workload against the whole upgrade's instructions, heap use and encoded size.
 The digest detects accidental corruption under exclusive host custody. Hosts
 must also protect against restoring an obsolete whole-canister backup.
@@ -556,8 +564,9 @@ The fixture now fetches a single-key enrollment reply from an installation-bound
 IC destination, preserving callback source provenance across the await. It checks
 receiver/challenge/freshness/revision and key identity, retains terminal revocation,
 and commits host entry/receiver metadata in one callback transaction. Callback
-traps do not undo the earlier request submission. All installed Auth checks
-use a single simulated subnet. Late/overlapping-reply integration checks remain
+traps do not undo the earlier request submission. This enrollment case uses
+one simulated subnet. The delegated issuer case uses an NNS and an application
+subnet. Late/overlapping-reply integration checks remain
 outstanding for the supported single-subnet Canic flow; the response freshness and
 challenge-fencing requirements remain unchanged. Fixed fixture domain/grants and
 deterministic challenges do not qualify the complete Canic registry, production
@@ -584,11 +593,12 @@ Current Wire and signed-byte expectations are explicit and independently tested.
 
 Do not reuse the current schema identifiers for different records. Do not erase browser journals or issuer pending work to simplify the cut. Old production state remains owned by its existing host until an authorized transition is qualified.
 
-The first deliverable is one complete volatile receiver slice with independent proof vectors and failure traces. Durable storage and cross-backend comparison follow in a separate milestone. Expansion follows the qualification gates, not a target line count.
-
 # Implementation and qualification
 
-Status: acceptance sequence, reviewed 17 November 2026. The [current handoff](../status/current.md) records implemented slices and their proof limits. These requirements are not a parallel backlog. Passing a stage does not authorize consumer deployment; durable requirements apply only at the future storage milestone.
+Historical recode acceptance sequence, reviewed 17 November 2026. The checks
+below record the original acceptance criteria. For current contracts and
+validation, use the architecture above, the [current handoff](../status/current.md),
+and the [developer tooling guide](../development/tooling.md).
 
 ## Simplification constraints before further expansion
 
@@ -641,7 +651,9 @@ Maintain independent expectations for the current implementation:
 
 - Actual current downstream call sites and browser exports.
 
-The current source's receiver schema is 0x41555448525304; issuer schema is 0x41555448495303. These identifiers are reference facts, not names available for a different replacement encoding.
+The legacy reference uses receiver schema `0x41555448525304` and issuer schema
+`0x41555448495303`. See [stable upgrade checkpoints](#stable-upgrade-checkpoints)
+for the current format.
 
 The maintainer's hard-cut decision removes pre-recode consumer inventory as an API-removal gate. Record actual current Canic/browser consumers, selected features and recovery obligations when integrating them; do not infer production adoption from library tests.
 
