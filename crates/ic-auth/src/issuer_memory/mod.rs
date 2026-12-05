@@ -335,6 +335,37 @@ impl MemoryIssuer {
         self.budget.available()
     }
 
+    /// Check fresh-work credit before fetching application data or entropy.
+    /// The host supplies the authenticated account and trusted time. A retained
+    /// operation passes even at zero credit so [`Self::prepare_issue`] can check
+    /// the full request for replay or conflict. Success reserves no credit.
+    ///
+    /// # Errors
+    /// Returns [`IssuerError::Throttled`] for fresh work with no credit at
+    /// `now_ns`, or the same closed-owner and clock errors as preparation.
+    pub fn check_issue_credit(
+        &self,
+        account: Principal,
+        epoch: u64,
+        operation_id: [u8; 32],
+        now_ns: u64,
+    ) -> Result<(), IssuerError> {
+        self.check_time(now_ns)?;
+        if self
+            .accounts
+            .get(&account)
+            .is_some_and(|owner| owner.operations.contains_key(&(epoch, operation_id)))
+        {
+            return Ok(());
+        }
+        let (available, _) = self.budget.refilled_balance(now_ns);
+        if available == 0 {
+            return Err(IssuerError::Throttled);
+        }
+
+        Ok(())
+    }
+
     /// Most recently observed trusted operation time, including ordinary refusals.
     #[must_use]
     pub const fn observed_at_ns(&self) -> u64 {
@@ -839,11 +870,16 @@ impl MemoryIssuer {
         }
     }
 
-    fn observe(&mut self, now: u64) -> Result<(), IssuerError> {
+    fn check_time(&self, now: u64) -> Result<(), IssuerError> {
         self.check_open()?;
         if now < self.observed || now < self.budget.observed_at_ns() {
             return Err(IssuerError::Clock);
         }
+        Ok(())
+    }
+
+    fn observe(&mut self, now: u64) -> Result<(), IssuerError> {
+        self.check_time(now)?;
         self.observed = now;
         Ok(())
     }

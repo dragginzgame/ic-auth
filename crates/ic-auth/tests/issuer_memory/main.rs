@@ -579,6 +579,89 @@ fn exact_identity_includes_binding_grants_and_policy() {
 }
 
 #[test]
+fn issue_credit_check_projects_refill_and_passes_retained_operations() {
+    let mut cfg = config();
+    cfg.issuance_burst = 1;
+    let mut issuer = fresh_issuer(cfg, 0).unwrap();
+    let ticket = prepare(&mut issuer);
+    let r = request();
+    let usage = issuer.usage();
+    let other = Principal::from_slice(&[3]);
+
+    for _ in 0..2 {
+        assert_eq!(
+            issuer.check_issue_credit(account(), r.epoch, r.operation_id, 11),
+            Ok(())
+        );
+        assert_eq!(
+            issuer.check_issue_credit(account(), r.epoch, r.operation_id, 9),
+            Err(E::Clock)
+        );
+        assert_eq!(
+            issuer.check_issue_credit(account(), r.epoch + 1, r.operation_id, 11),
+            Err(E::Throttled)
+        );
+        assert_eq!(
+            issuer.check_issue_credit(account(), r.epoch, [2; 32], 11),
+            Err(E::Throttled)
+        );
+        assert_eq!(
+            issuer.check_issue_credit(other, r.epoch, r.operation_id, 99),
+            Err(E::Throttled)
+        );
+        assert_eq!(
+            issuer.check_issue_credit(other, r.epoch, r.operation_id, 100),
+            Ok(())
+        );
+    }
+    assert_eq!(issuer.available_credit(), 0);
+    assert_eq!(issuer.observed_at_ns(), 10);
+    assert_eq!(issuer.usage(), usage);
+    assert_eq!(lookup(&issuer, ticket), IssuerStatus::Pending(ticket));
+    assert_eq!(
+        issuer.prepare_issue(account(), &r, policy(), authority(), 11),
+        Ok(ticket)
+    );
+
+    let mut changed = r;
+    changed.browser_public_key = [7; 32];
+    assert_eq!(
+        issuer.prepare_issue(account(), &changed, policy(), authority(), 11),
+        Err(E::Conflict)
+    );
+    assert_eq!(issuer.available_credit(), 0);
+    issuer.close();
+    assert_eq!(
+        issuer.check_issue_credit(account(), changed.epoch, changed.operation_id, 11),
+        Err(E::Closed)
+    );
+}
+
+#[test]
+fn issue_credit_check_leaves_the_last_credit_for_preparation() {
+    let mut cfg = config();
+    cfg.issuance_burst = 1;
+    let mut issuer = fresh_issuer(cfg, 0).unwrap();
+    let r = request();
+    let other = Principal::from_slice(&[3]);
+
+    for caller in [account(), other] {
+        assert_eq!(
+            issuer.check_issue_credit(caller, r.epoch, r.operation_id, 10),
+            Ok(())
+        );
+    }
+    prepare(&mut issuer);
+    assert_eq!(
+        issuer.prepare_issue(other, &r, policy(), authority(), 10),
+        Err(E::Throttled)
+    );
+    assert_eq!(issuer.reconcile(other, r.epoch, r.operation_id), Ok(None));
+    assert_eq!(issuer.usage().operations, 1);
+    assert_eq!(issuer.available_credit(), 0);
+}
+
+#[test]
 fn invalid_requests_clocks_throttling_and_epoch_fences_never_create_authority() {
     let mut cfg = config();
     cfg.issuance_burst = 1;

@@ -231,9 +231,9 @@ dependencies = [
 
 [[package]]
 name = "cc"
-version = "1.12.0"
+version = "1.13.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "95e45cf2980b2d467be49a9ed942c9179b701063a7ca3d037de7ee9bd67f8d66"
+checksum = "53b4e5299ae8fd0d9e848f3efafd5b4feed729b8c731df9d62375cb1efdc3f4e"
 dependencies = [
  "find-msvc-tools",
  "jobserver",
@@ -657,9 +657,9 @@ checksum = "64cd1e32ddd350061ae6edb1b082d7c54915b5c672c389143b9a63403a109f24"
 
 [[package]]
 name = "find-msvc-tools"
-version = "0.1.16"
+version = "0.1.17"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3e44f110d1777dc6559a51e7d45083945ded4f1bf3305494350f693b6d20b9c8"
+checksum = "f35b0b9b788e7109a8eb0607f5c8a13495edee3ef8e246f60f0664a7cd25b277"
 
 [[package]]
 name = "flate2"
@@ -986,7 +986,7 @@ dependencies = [
 
 [[package]]
 name = "ic-auth"
-version = "0.57.4"
+version = "0.57.5"
 dependencies = [
  "ic-auth-protocol-types",
  "ic-platform",
@@ -1144,9 +1144,9 @@ dependencies = [
 
 [[package]]
 name = "ic-platform"
-version = "0.35.3"
+version = "0.35.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "add0ef6cb51fd476e0cd918c7c1771f3e394f0344a4e531252736c3ead68dfff"
+checksum = "d94d799764f7d348a0a11ca601a77dc2f25432f34782fe06f8c6e8d24574caef"
 dependencies = [
  "crypto-bigint",
  "curve25519-dalek",
@@ -1165,9 +1165,9 @@ dependencies = [
 
 [[package]]
 name = "ic-platform-macros"
-version = "0.23.31"
+version = "0.23.32"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "029340d2d1f5c6c9e879b9267024c51fbb37a4d2c27b9431a8a24aa72e962c1b"
+checksum = "09d91fd85c1b163e55a6e2e54bbccec879326f2ea9d78343e73edbda240c0b22"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -1176,9 +1176,9 @@ dependencies = [
 
 [[package]]
 name = "ic-platform-runtime"
-version = "0.23.31"
+version = "0.23.32"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3bb4311fae29e97e578c1fe0fc48736f1a0439b62b2eda15ef4af16db6f8b96b"
+checksum = "01c0b3e8060e9ba6f42f2ee6c54496d60dc3115c19a158228963a6b4e1609e4f"
 dependencies = [
  "ic-platform-macros",
  "ic-platform-runtime-guard",
@@ -1187,9 +1187,9 @@ dependencies = [
 
 [[package]]
 name = "ic-platform-runtime-guard"
-version = "0.23.31"
+version = "0.23.32"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e38e286025c9b00661be04a9465bec8c36d945ab7deb90a3b06add48d3940a4d"
+checksum = "f193f76e134dafcc802c16e170e63c2ab8be3bbb88f635735b4b3a7c7e0d74a7"
 
 [[package]]
 name = "ic-platform-types"
@@ -2104,9 +2104,9 @@ dependencies = [
 
 [[package]]
 name = "rustc-hash"
-version = "2.1.3"
+version = "2.1.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6b1e7f9a428571be2dc5bc0505c13fb6bf936822b894ec87abf8a08a4e51742d"
+checksum = "ca420ddf5554e546a707e0ecb8bd311d505ee00b40982a7064b8bdc48aa59336"
 
 [[package]]
 name = "rustc_version"
@@ -2430,9 +2430,9 @@ checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
 
 [[package]]
 name = "signal-hook-registry"
-version = "1.4.8"
+version = "1.4.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c4db69cba1110affc0e9f7bcd48bbf87b3f4fc7c61fc9155afd4c469eb3d6c1b"
+checksum = "e8688983a5d291cd2220e0f2823aa7b29a2c221ae7066b5815408ea3a3808a34"
 dependencies = [
  "errno",
  "libc",
@@ -2590,9 +2590,9 @@ dependencies = [
 
 [[package]]
 name = "sync_wrapper"
-version = "1.0.2"
+version = "1.0.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0bf256ce5efdfa370213c1dabab5935a12e49f2c58d15e9eac2870d3b4f27263"
+checksum = "38e2e59f9899319b8392d162b49e5c1aa92bea310f46378de43eba6e47f5aebb"
 dependencies = [
  "futures-core",
 ]
@@ -2770,9 +2770,9 @@ dependencies = [
 
 [[package]]
 name = "toko-tooling"
-version = "0.48.3"
+version = "0.48.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1f9eff8cc1f373928af6a3e6b94eac8387e70d1ed64ee9aa208548e5fd78604a"
+checksum = "28bab0b7182ccadcdc388effee53dbf83cdca831db857844eebb8a13ee29b734"
 
 [[package]]
 name = "tower"

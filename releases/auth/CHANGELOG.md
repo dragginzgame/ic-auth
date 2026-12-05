@@ -2,6 +2,16 @@
 
 The `auth` group covers `ic-auth`. Its separate ledger follows [0.48.7](../history.md#0487---2026-11-19).
 
+## [0.57.5] - 2026-12-05
+
+### ➕ Added
+
+- Issuers can check fresh-work credit before fetching application data or entropy. The read-only check accounts for refill and lets retained operations proceed to replay validation. [Auth #29 — Check fresh-work throttling before fetching application data](https://github.com/dragginzgame/ic-auth/issues/29)
+
+### 🔧 Changed
+
+- Adopt Toko Tooling 0.48.5 and lock IC Platform 0.35.4 for the packaged build.
+
 ## [0.57.4] - 2026-12-05
 
 ### 🔧 Changed

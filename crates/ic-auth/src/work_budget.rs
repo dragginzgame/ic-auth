@@ -92,6 +92,17 @@ impl WorkBucket {
         self.observed_at_ns
     }
 
+    /// Project the balance and last refill boundary at a checked, monotonic time.
+    pub(crate) fn refilled_balance(&self, now_ns: u64) -> (u32, u64) {
+        let elapsed = now_ns - self.refill_at_ns;
+        let added = elapsed / self.interval_ns;
+        let available = u64::from(self.available)
+            .saturating_add(added)
+            .min(u64::from(self.capacity)) as u32;
+
+        (available, now_ns - elapsed % self.interval_ns)
+    }
+
     pub(crate) fn charge(&mut self, now_ns: u64, cost: u32) -> Result<(), BudgetError> {
         if cost == 0 || cost > self.capacity {
             return Err(BudgetError::InvalidPolicy);
@@ -99,12 +110,7 @@ impl WorkBucket {
         if now_ns < self.observed_at_ns {
             return Err(BudgetError::ClockRollback);
         }
-        let elapsed = now_ns - self.refill_at_ns;
-        let added = elapsed / self.interval_ns;
-        self.available = u64::from(self.available)
-            .saturating_add(added)
-            .min(u64::from(self.capacity)) as u32;
-        self.refill_at_ns = now_ns - elapsed % self.interval_ns;
+        (self.available, self.refill_at_ns) = self.refilled_balance(now_ns);
         self.observed_at_ns = now_ns;
         self.available = self
             .available

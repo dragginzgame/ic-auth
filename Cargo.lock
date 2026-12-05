@@ -359,7 +359,7 @@ dependencies = [
 
 [[package]]
 name = "ic-auth"
-version = "0.57.4"
+version = "0.57.5"
 dependencies = [
  "ic-auth-protocol-types",
  "ic-platform",
@@ -402,9 +402,9 @@ dependencies = [
 
 [[package]]
 name = "ic-platform"
-version = "0.35.3"
+version = "0.35.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "add0ef6cb51fd476e0cd918c7c1771f3e394f0344a4e531252736c3ead68dfff"
+checksum = "d94d799764f7d348a0a11ca601a77dc2f25432f34782fe06f8c6e8d24574caef"
 dependencies = [
  "crypto-bigint",
  "curve25519-dalek",
@@ -422,9 +422,9 @@ dependencies = [
 
 [[package]]
 name = "ic-platform-runtime"
-version = "0.23.31"
+version = "0.23.32"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3bb4311fae29e97e578c1fe0fc48736f1a0439b62b2eda15ef4af16db6f8b96b"
+checksum = "01c0b3e8060e9ba6f42f2ee6c54496d60dc3115c19a158228963a6b4e1609e4f"
 
 [[package]]
 name = "ic-platform-types"
@@ -819,9 +819,9 @@ dependencies = [
 
 [[package]]
 name = "toko-tooling"
-version = "0.48.3"
+version = "0.48.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1f9eff8cc1f373928af6a3e6b94eac8387e70d1ed64ee9aa208548e5fd78604a"
+checksum = "28bab0b7182ccadcdc388effee53dbf83cdca831db857844eebb8a13ee29b734"
 
 [[package]]
 name = "typenum"
