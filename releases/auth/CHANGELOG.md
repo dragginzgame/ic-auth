@@ -2,6 +2,12 @@
 
 The `auth` group covers `ic-auth`. Its separate ledger follows [0.48.7](../history.md#0487---2026-11-19).
 
+## [0.57.4] - 2026-12-05
+
+### 🔧 Changed
+
+- Adopt Toko Tooling 0.48.3. Use `tcloc` for workspace counts and `tcloc --docs .` for Markdown.
+
 ## [0.57.3] - 2026-12-04
 
 ### 🔧 Changed

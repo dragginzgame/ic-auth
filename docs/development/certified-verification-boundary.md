@@ -89,6 +89,4 @@ executor is introduced. Canic continues to own endpoint wiring using IC Wire.
 
 Consuming Wire-to-domain projection and native host-driver verification are covered
 by [Wire qualification](wire-boundary.md#consuming-domain-projection).
-Receiver/session policy, replay/revocation, atomic
-volatile/stable backends, actual host/SDK lifecycle and consumer adoption remain
-open. The successful complete-proof cases do not establish those replacement gates.
+The [receiver checks](memory-receiver-boundary.md) exercise admission, replay and revocation. The [installed host checks](../../qualification/ic-auth-host-conformance/README.md) cover stable upgrades and transaction rollback.

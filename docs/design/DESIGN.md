@@ -2,15 +2,6 @@
 
 The receiver, issuer and browser owners below are implemented. See
 [current status](../status/current.md) for evidence and remaining consumer work.
-The original recode sequence is retained as historical qualification context.
-
-Current compatibility decision (16 November 2026, Auth #2): the maintainer
-authorized a hard cut from the pre-recode implementation and confirmed no existing
-users/deployments need its Wire/API compatibility. Historical source links below
-retain provenance, not executable-oracle or parity requirements. This repository
-owns one current contract, independently qualified with its Rust/browser consumers.
-The current layout is retained by this cleanup without promising historical
-identities forever. No existing live data is migrated or deleted.
 
 ## 1 Decision
 
@@ -30,25 +21,11 @@ accounting changes in one bounded operation. The memory owner assembles facts fo
 private decisions and publishes changes. Stable checkpoints preserve that state
 across upgrades.
 
-This is a fresh implementation of selected responsibilities, not a port of the old module tree. The existing engine already shares important checks; a proposed consolidation earns its place by removing a transformation or independent invariant without losing refusal, recovery or cost guarantees.
-
 ## 2 Historical reference and current scope
 
-Reference: [dragginzgame/ic-auth-legacy at e52a40be75dd9809d0528189d84b43fe96952ad9](https://github.com/dragginzgame/ic-auth-legacy/tree/e52a40be75dd9809d0528189d84b43fe96952ad9). Public main resolved to that same commit during this review. Its commit message is “on hold.”
-
-| Verified source fact | Design consequence |
-| - | - |
-| Workspace selects Engine 0.41.1, Protocol types/Wire 0.40.1 and Rust 1.100.0 | Select the current supplier graph and qualify its actual boundaries |
-| Complete Ed25519 and certified verifiers feed one session engine | Keep one admission policy; do not introduce mechanism-specific sessions |
-| Stable receiver reconstructs at most two selected login records into a memory ledger | Keep bounded receiver facts and qualify checkpoint recovery independently |
-| Stable caller records already combine an active session or retained fence | Preserve this useful locality; do not create a duplicate session mirror |
-| Persistent issuer owns intents, renewal indexes and completed results | Replace its lifecycle deliberately, not with a stateless signing callback |
-| Browser package is private and includes durable admission/logout coordination | Browser uncertainty handling remains product scope |
-| Custom session-store commit/restore APIs are supported alongside the stable backend | Historical APIs impose no retention requirement under the authorized hard cut |
-
-Sources: [manifest](https://github.com/dragginzgame/ic-auth-legacy/blob/e52a40be75dd9809d0528189d84b43fe96952ad9/Cargo.toml), [engine](https://github.com/dragginzgame/ic-auth-legacy/blob/e52a40be75dd9809d0528189d84b43fe96952ad9/crates/ic-auth/src/session/mod.rs), [stable receiver](https://github.com/dragginzgame/ic-auth-legacy/blob/e52a40be75dd9809d0528189d84b43fe96952ad9/crates/ic-auth/src/persistent/receiver/mod.rs), [persistent integration](https://github.com/dragginzgame/ic-auth-legacy/blob/e52a40be75dd9809d0528189d84b43fe96952ad9/docs/integration/persistent-auth.md), [browser contract](https://github.com/dragginzgame/ic-auth-legacy/blob/e52a40be75dd9809d0528189d84b43fe96952ad9/docs/protocol/browser-client.md).
-
-These are inspected source contracts. Historical test and performance reports remain historical evidence; no replacement implementation or qualification run is established by this design. Some documentation describes older release cohorts. Pinned executable definitions and independently retained cases resolve those details before implementation.
+Auth maintains one contract for current Rust and browser consumers. The
+[compatibility guide](compatibility.md#current-contract-and-historical-provenance)
+records the authorized hard cut, pinned reference source and fixture provenance.
 
 ## 3 Owners and package boundaries
 
@@ -168,11 +145,11 @@ Use these logical records; this is not a chosen storage encoding.
 
 Keep active-session login binding in one authoritative logical record. Derived indexes must update atomically with it. Retain existing logical session/replay byte ceilings and accounting semantics even if an in-memory representation is smaller; separately bound actual heap/index/backing costs.
 
-Admission loads only the caller, selected slot owner, relevant replay and account occupancy. No global scan or complete heap clone. Memory can borrow records; stable storage validates and decodes selected records. Never translate stable state through a temporary MemoryLoginRevocations object merely to invoke a policy rule.
+Admission reads the caller, selected slot owner, replay entry and account occupancy from heap indexes. Stable storage is accessed when creating, sealing or reopening a checkpoint.
 
 Private receiver policy consumes bounded session/login snapshots and admission footprints. `MemoryReceiver` owns indexed records, prepared session/replay values and publication. No universal `ReceiverFacts`/`ReceiverChange` protocol is required. Decisions and receipts cannot establish authority outside the host transaction; reads must recheck current host inputs before protected effects.
 
-Both storage options use the same indexed heap between upgrades. The stable owners add admission of a complete checkpoint in the upgrade transaction. Keep semantic rules reusable without a public key/value store, repository framework or arbitrary transaction language.
+Stable owners run the same indexed heap operations between upgrades. Reopen validates the complete checkpoint inside the upgrade transaction.
 
 ## 7 Admission, authorization and logout
 
@@ -234,7 +211,7 @@ Typed operation results describe normal success/refusal; host traps are a separa
 
 Malformed signatures and noncanonical scalars can refuse before a charge in the reference. Preserve an explicit failure-stage matrix; “all invalid signatures are charged” is too broad.
 
-Prepare validation, bounded encodings and capacities before publication. Memory publishes prepared changes with closure on interrupted publication; the host owns transaction rollback. Future stable code must qualify prepared storage operations within that boundary. Native failure injection alone cannot establish installed rollback or durable cache recovery.
+Prepare validation, bounded encodings and capacity before publishing changes. Interrupted native publication closes the owner. The host owns transaction rollback. [Installed qualification](../../qualification/ic-auth-host-conformance/README.md) exercises rollback on the IC execution model.
 
 A projection cannot leak a borrowed guard across await. A copied result does not become later authority. Read-only session access does not imply that a required trusted clock observation is absent; passive inspection, by contrast, must not advance it.
 
@@ -245,7 +222,7 @@ The pre-recode custom commit-callback API need not be retained. Current host tra
 Ordinary calls use bounded heap indexes. Each stable owner uses one
 host-governed lease from published `ic-storage` for its upgrade checkpoint.
 
-Open validates schema, protected configuration, counts and required metadata; operations validate selected persisted records and index associations. Do not force memory records through encode/decode to imitate corruption checks. Do not trust stable bytes because a frame decoded structurally.
+Reopen validates the checkpoint schema, protected configuration, record counts and index relationships before admitting the reconstructed state.
 
 Receiver proof verification uses one persistent weighted bucket across mechanisms, callers and endpoints. Unknown logout has a separate operation bucket. Both begin empty in the reference. Issuer fresh-intent credit begins at the configured burst and is charged once when a new intent is retained. Reopen/restart does not refill any bucket. No partial weighted charge occurs when credit is insufficient.
 
@@ -312,7 +289,7 @@ from the pre-recode implementation have no reader in this contract.
 
 ## 10 Issuer intent and recovery
 
-Keep one issuer operation owner, with states for reserved intent, retained nonce/approval, authorized signing input, pending external outcome and completed evidence. Exact internal encoding is new design work; preserve all current operation identities, deadlines and recovery behavior.
+Keep one issuer operation owner, with states for reserved intent, retained nonce/approval, authorized signing input, pending external outcome and completed evidence. The issuer checkpoint preserves the operation identity, deadlines and recovery state.
 
 Proposed operations are prepare_issue, select_renewal, prepare_renewal, record_nonce, record_approval, signing_input, complete, reconcile, revoke and prune. Their arguments distinguish authenticated account, authenticated browser, protected signing authority and untrusted request data.
 
@@ -336,15 +313,10 @@ Renewal sequence watermarks and operation epochs prevent recreation after result
 
 No production wallet issuer, signing service or secret-key store is selected. Retain only signature/delegation/batch helpers needed by the current contract and its consumers.
 
-### First volatile issuer slice
+### Issuer operation phases
 
-The initial implementation boundary is one bounded issuer operation owner, separate
-from receiver dependencies. The reference `persistent/issuer/model.rs::Operation`
-retains nonce, approval and result as separate optional fields. The replacement
-encodes the permitted progress explicitly in a private phase enum with one
-shared immutable operation/login binding. This removes invalid combinations from
-the in-memory representation; it does not remove the required recovery states.
-Do not expose phase fields or a generic transition engine as a public fact API.
+Each operation retains its phase and immutable login binding. The phase determines
+which evidence is available and which callbacks the issuer can accept.
 
 | Private phase | Retained evidence and permitted progress |
 | --- | --- |
@@ -365,13 +337,8 @@ Initial issue and authenticated renewal enter the same operation owner after
 their distinct caller/binding checks. They do not create separate pending-result
 stores. The issuer checkpoint has explicit reopen and incompatible-format refusal;
 current consumers and helper APIs are qualified at their actual boundaries.
-The first implementation must exercise exact retries, conflicting callbacks,
-capacity refusal before dispatch, authority/epoch changes and response loss using
-independent effect traces. No empty issuer package or accepting endpoint represents
-completion of this slice. These constraints do not establish a complete issuer or
-a claim of LOC savings.
 
-The local implementation after 0.46.0 supplies Ed25519/certified issuance and renewal through
+The issuer supports Ed25519/certified issuance and renewal through
 `ic_auth::issuer_memory`, independently of receiver/verifier features. It retains
 one account owner with login and operation maps; each account has at most eight
 logins, so slot/browser selection needs no separate indexes. Operations refer to
@@ -406,13 +373,7 @@ that order. Three independently packed Node vectors cover consecutive IDs and
 wide integer, principal and grant fields. Stateful Auth uses Postcard directly
 for private records. Canic mounts the separate Auth Wire transport contracts.
 
-Preserved in this slice: account/epoch/operation and account/login identities,
-canonical Ed25519 bytes, immutable binding/grants/policy, device exhaustion,
-monotonic generations, original deadlines, global/per-account bounds, full-start
-attempt credit, stale-callback refusal and exact-result reconciliation. Dispatch
-is now an explicit retained state: only its first transition returns signing input,
-and an unknown result is lookup-only. Completion accepts a host-authenticated
-64-byte signing result; Auth does not treat a remote callback as authenticated.
+Only the first Ed25519 dispatch returns signing input. An unknown outcome permits lookup of the original operation. Completion requires the host to authenticate the 64-byte signing result.
 
 The byte limit reserves exact canonical claims for every operation, including
 pending work, plus 64 signature bytes for Ed25519. Record counts bound remaining
@@ -593,295 +554,17 @@ Current Wire and signed-byte expectations are explicit and independently tested.
 
 Do not reuse the current schema identifiers for different records. Do not erase browser journals or issuer pending work to simplify the cut. Old production state remains owned by its existing host until an authorized transition is qualified.
 
-# Implementation and qualification
-
-Historical recode acceptance sequence, reviewed 17 November 2026. The checks
-below record the original acceptance criteria. For current contracts and
-validation, use the architecture above, the [current handoff](../status/current.md),
-and the [developer tooling guide](../development/tooling.md).
-
-## Simplification constraints before further expansion
-
-The [receiver complexity comparison](../reports/audits/2026/11/15/receiver-complexity/01/report.md)
-establishes narrower volatile state ownership, not a demonstrated whole-product
-LOC saving. Before adding issuer or browser state, record its canonical owner,
-allowed transitions and external-effect/recovery boundaries, and map the relevant
-legacy capabilities to retained, removed or deferred behavior. Name which duplicate
-state or coordination layer disappears. If none disappears, identify the design as
-retained necessary complexity rather than claiming simplification.
-
-The browser package exposes lifecycle handles plus retrieval, admission and one-step
-cleanup operations. Claim/guard/settlement stages and the signing-attempt helper
-remain internal; qualification may import their source modules directly. The
-opening factory returns the same journal owner with a narrowed consumer type,
-without a second store or generic facade. This is API ownership, not a security
-boundary against code running in the same JavaScript realm.
-
-Keep one issuer operation owner and one browser journal owner. Reuse Platform
-identities, generated Wire contracts and host transaction boundaries. Introduce
-no public backend framework, compatibility mode or identity facade for hypothetical
-consumers. Internal fact assembly and policy decisions stay internal unless an
-actual external consumer earns that boundary; preserve public host inputs, errors,
-configuration and useful result projections. Audit the current public receiver
-policy surface before first downstream adoption or its next API change.
-
-The authorized pre-recode cut retires historical custom commit/restore API
-obligations; current host atomicity and recovery requirements remain. Defer durable
-abstractions until the supplier and second implementation demonstrate their needs.
-Track production Rust, Rust tests/qualification and browser TypeScript separately,
-and compare equivalent capabilities. Retain independent safety tests; reduce tests
-only with a concrete mapping showing redundant coverage. Smaller files, renamed
-layers and missing functionality alone do not establish reduced complexity.
-
-## 1 Maintain the current contract and provenance inventory
-
-Use commit e52a40be75dd9809d0528189d84b43fe96952ad9 of dragginzgame/ic-auth-legacy. Resolve files from committed objects, not a sibling working tree. The repository's reference.sha256 records selected reference-file bytes, including the initial request implementation and retained vector source. This is an integrity inventory, not test results or a complete repository archive; retained fixture provenance lives beside the tests.
-
-Maintain independent expectations for the current implementation:
-
-- Canonical claims, signing-domain and session-request hash vectors with independent expected bytes.
-
-- Wire method IDs, complete nested field/tag order, all four resource limits and generated TypeScript output.
-
-- Receiver/session/replay/login and issuer stored-format identifiers and selected record fixtures.
-
-- Browser journal profile, completion identity, refusal codes and recovery traces.
-
-- Safety and refusal cases selected for current behavior, including negative host drivers.
-
-- Actual current downstream call sites and browser exports.
-
-The legacy reference uses receiver schema `0x41555448525304` and issuer schema
-`0x41555448495303`. See [stable upgrade checkpoints](#stable-upgrade-checkpoints)
-for the current format.
-
-The maintainer's hard-cut decision removes pre-recode consumer inventory as an API-removal gate. Record actual current Canic/browser consumers, selected features and recovery obligations when integrating them; do not infer production adoption from library tests.
-
-Produce a disposition table: preserved contract, newly implemented owner, independent acceptance case, proposed API change, required downstream decision. Do not port old engine code merely to make this table green.
-
-## 2 Build the protocol boundary first
-
-Implement passive domain types, the signed codec and exact Wire adapter before storage orchestration.
-
-Required evidence:
-
-- Retained golden claims and digest values, independently constructed without the replacement encoder.
-
-- Every signed field affects the digest; strict role/scope ordering, duplicates, malformed principals, wrong schema/mechanism, nonminimal/trailing input and length arithmetic refuse.
-
-- Unsigned session-scope reordering retains the old request hash; duplicates refuse; None TTL and explicit default differ.
-
-- Independent current bytes and Rust/browser decoding for every method, response/error variant and nested proof variant.
-
-- Separate below/at/above byte, allocation, node and depth cases. A byte-only test does not cover traversal or allocation admission.
-
-- Browser full-frame caps remain independent of native budgets; buffers/subarrays detach; u64 remains bigint.
-
-- Regeneration matches all four canonical TypeScript codecs and their selected Wire runtime, with no local patch.
-
-- Retired method identities and token/schema profiles refuse without fallback.
-
-Do not execute the old implementation in product or qualification checks. Independently assemble fixtures without the codec under test. A round trip through one encoder/decoder is not independent evidence.
-
-## 3 Prove complete verification
-
-Qualify both enrolled Ed25519 and certified proofs before calling either a replacement.
-
-Ed25519 cases include valid signatures, wrong digest/key, malformed length, noncanonical S, small-order key/R, cross-domain replay, wrong caller under the supported dependency graph.
-
-Certified cases include complete Root/delegation and issuer-canister verification, wrong canister/seed/key binding, wrong network root, audience or grants, malformed CBOR/tree/path material, stale/future certificates and independently exhausted proof-work bounds.
-
-The fresh certified aggregate variable-material cap is at most 131,072 bytes and may be tightened by protected configuration. Also preserve separate issuer signature size, witness-step, certificate age and lifetime limits. The outer 524,288-byte frame limit does not waive these.
-
-For each failure, record its stage, public projection, whether cryptography ran, whether credit changed and whether any identity state changed. In particular, scalar/shape rejection before charging differs from failed charged verification.
-
-Test protected verifier selection: request-supplied algorithm/key material cannot choose enrollment, and standalone VerifiedClaims cannot be constructed from decoded claims or used as a session. Preflight must reserve no unverified binding.
-
-## 4 First complete receiver slice
-
-Implement this narrow application scenario on memory first; reuse it for the future durable backend:
-
-1. Two issuer-qualified accounts, two browser devices and two independent receivers.
-
-2. Valid Ed25519 admission, proof-free authorization and a compact receipt.
-
-3. Exact retry after proof expiry but before lease expiry, returning the unchanged receipt.
-
-4. Request conflict, invalid signature and wrong caller with their expected charging/write behavior.
-
-5. Known logout, unknown logout and admission/logout orderings.
-
-6. Higher-generation replacement of one device while the other stays authorized.
-
-7. Fresh renewal clamped to the original absolute login deadline.
-
-8. Volatile loss stays closed; fresh enrollment or a local generation cannot restore missing replay/device fences. Separately qualify stable reopen with fresh boot enrollment and complete retained state.
-
-Use a private operation-level storage interface only after implementing the real needs of both backends. Compare facts and transitions directly; do not make the stable implementation emulate a complete memory store.
-
-Volatile exit gate: one admission pipeline, no temporary reconstructed login ledger, no global read/clone, one current authorization rule and independent accepted/refused behavior evidence. Stable mode additionally requires equivalent cross-backend behavior. A consolidation that increases transformations or materially worsens ordinary lookup costs must be revised.
-
-This gate qualifies the volatile receiver, not durable storage. Reuse its independent behavioral cases against `ic-storage` when that supplier is ready, adding the lifecycle and transaction proofs specified in architecture section 9. Protocol, proof, receiver-policy and issuer/browser work proceed without an interim adapter or an invented persistence API.
-
-Then repeat complete receiver scenarios using certified credentials. Neither mechanism is optional for replacement acceptance.
-
-## 5 Failure and atomicity matrix
-
-Inject failures at preparation, each staged mutation, backend publication and enclosing host commit.
-
-| Boundary | Required observation |
-| - | - |
-| Shape/context/replay/capacity refusal | No unauthorized session, replay consumption, slot replacement or denial reservation |
-| Charged invalid proof | No identity changes; attempted-work credit remains spent on normal return |
-| Recoverable record commit refusal | All identity records/indexes/account totals unchanged; expected operational metadata retained |
-| Failure after partial backing mutation | Host rollback restores the entire backing; stale runtime caches are discarded |
-| Exact retry at saturated capacity | Original live receipt succeeds without new proof credit or record capacity |
-| Replacement commit fails | Displaced device still works; new device has no installed authority |
-| Logout commit fails | No Revoked acknowledgement; prior session/replay/denial state remains consistent |
-| Pruning/generation commit fails | Original records, counters, authority association and fences survive |
-| Clock rollback/overflow | Typed refusal; no wrapped deadline, generation or fresh allowance |
-| Same-time exhaustion or exact retry | Preserve the reference's zero additional stable-write behavior where applicable |
-
-Distinguish normal Auth refusal from failure of the enclosing transaction. An IC trap restores message state, including attempted-work charges made in that message; do not manufacture a stronger guarantee. A host that traps on ordinary invalid proofs defeats the intended charging policy.
-
-Run conformance against an independently implemented encoded-record adapter and a deliberately broken write-then-error adapter. The negative adapter must fail. Native snapshot restoration is test machinery, not a product journal or proof of installed IC rollback.
-
-Maintain a small independent state model for sequences of admission, retry, renewal, logout, replacement, authority changes and prune. Compare observable outcomes, retained fences and quota ownership; do not merely mirror production function structure.
-
-## 6 Bounded state, corruption and loss
-
-Populate the selected capacities and exercise account-wide replay saturation across device churn, logout, reopen and failed pruning. Unknown callers must not consume admitted-login logout reservations. Every retained count and encoded-byte total must agree with its changes.
-
-Stable corruption cases cover header/configuration, selected caller records, replay owner, slot association, counts and expiry indexes. Opening/reading malformed or foreign state must refuse without resetting or fabricating missing reservations. Native memory invariants need direct structural tests, not serialized corruption machinery.
-
-Exercise empty/full maintenance batches and equal-deadline ordering. Prove bounded visited work, not only bounded returned results. Known device fences survive session expiry and cleanup. Inspection advances its exclusive cursor over fences, may return empty pages and does not claim a cross-call snapshot.
-
-Installed lifecycle cases must cover:
-
-- Complete stable reopen followed by fresh authenticated boot enrollment.
-
-- Volatile state loss plus issuer-ahead credentials and fresh enrollment: remaining closed.
-
-- Stale/incomplete backup or storage mode switch: remaining closed.
-
-- Old authority after key revocation, revision regression, equal revision with changed bytes and stale boot challenge.
-
-- Enrollment outage through expiry and bounded host refresh attempts.
-
-- Snapshot restoration as a separate recovery boundary, without reviving old authority.
-
-These cases require actual host integration. A native map test cannot establish caller/time provenance, durable custody or rollback protection.
-
-## 7 Issuer and external-effect recovery
-
-Implement issuer intent rules independently of a production signing service. Use a deterministic test effect driver and qualified Platform primitives.
-
-Required cases:
-
-- Account-authenticated initial binding and browser-authenticated renewal with immutable login window.
-
-- Device exhaustion, higher-generation replacement and overflow refusal.
-
-- Completed-result byte capacity reserved before effects.
-
-- Receiver and issuer budget initialization differences; persistent reopen never refills implicitly.
-
-- Per-account/global intent limits, including fresh IDs from one account.
-
-- Pause before and after nonce, approval, external dispatch and completion; restart and reconcile the original operation.
-
-- Logout, authority change or boot change while signing is pending: late publication refuses.
-
-- Lost signing response: unknown remains unknown; missing evidence cannot trigger a replacement effect.
-
-- Exact completed retrieval after expiry/revocation where retained, without renewing authority.
-
-- Pruned result plus retained sequence/epoch watermark: consumed work cannot be recreated.
-
-- Certified completion and signature-leaf publication in one host transaction, with current witness assembly kept distinct from exact retained claims.
-
-Qualify issuer policies over bounded memory state and stable state. Volatile loss disables old bindings; it is not a recovery implementation. No browser-key-only re-creation of a login after loss.
-
-Before a real signer is admitted, specify its operation identity, response authentication, reconciliation capability and behavior after an unknown result. A transport retry policy is not an external-effect recovery proof.
-
-## 8 Browser qualification
-
-Retain public browser behavior through the implementation cut. Test the coordinator through its package exports with injected issuer boundaries, generated codecs and real SDK identities.
-
-Then run actual browser/native IndexedDB scenarios:
-
-- Strict atomic journal/evidence commit, aborted queued writes and refused insufficient durability.
-
-- Two tabs contending for one issuance sequence, receiver admission and logout generation.
-
-- Renderer interruption with pending issuance, credential completion, admission or cleanup lease.
-
-- Reopen with an expired completed credential versus unresolved issuance; only the former can progress under the specified renewal rules.
-
-- Local invalidation before waiting for network/admission; late signatures and completions fenced.
-
-- Captured destination/principal mutation attempts cannot redirect a signer.
-
-- All destination acknowledgements authenticated; Unconfirmed/timeout/capacity never reported as Revoked.
-
-- Unknown issuance remains after cleanup deadline; original deadlines and attempt counts do not restart.
-
-- 64-operation coordinator bound, 64-destination inventory and eight-attempt limits.
-
-- At most two readiness preparation attempts under the exact allowed expiry conditions; no application mutation replay.
-
-- Byte-for-byte Rust/TypeScript interoperability for both proof variants and every refusal.
-
-Keep fake IndexedDB/Node, real browser, SDK-certified receiver and production issuer/consumer evidence separately identified. A passing subset cannot stand in for the others.
-
-## 9 Dependency and performance gates
-
-Qualify standalone passive types, Wire codec-only, memory receiver, each verifier, both verifiers together and issuer consumers. Qualify receiver-stable and issuer-stable independently. Inspect Cargo feature unification and actual native/Wasm graphs. Preserve one Platform Types identity and one host executor/guard. Receiver consumers must not pull issuer signing custody, native tooling or TypeScript metadata generation.
-
-Record exact source, locks, rustc, target, profiles, optimizer, final Wasm and simulator/server identities. Compare current implementations only under matched conditions in isolated targets; the historical implementation is not an executable acceptance dependency.
-
-Measure:
-
-- Total uncompressed Wasm and code-section bytes.
-
-- Fresh admission and ordinary authorization separately.
-
-- Decode, proof verification, bookkeeping and complete endpoint costs.
-
-- Cold/populated/post-upgrade lookup, memory, allocations and stable IO.
-
-- Exact retry, invalid proof, wrong caller, exhaustion and unknown logout floods.
-
-- Prune/inspection work and issuer recovery/renewal, including refusal costs.
-
-The reference handoff reports 1,224,808 instructions for authentication at 100,000 receiver records and 1,223,895 after upgrade. Its 1,300,000-instruction ceiling belongs to that historical scenario, not the current volatile fixture. Adopt a current operational ceiling only with a matched workload and consumer decision. These are published source reports, not measurements rerun for this review. [Pinned handoff](https://github.com/dragginzgame/ic-auth-legacy/blob/e52a40be75dd9809d0528189d84b43fe96952ad9/docs/status/current.md).
-
-Retain provenance for historical ceilings without treating unmatched observations as current gates. Historical named-symbol attribution is not removable Wasm size. The handoff explicitly leaves populated persistent failure-cost and production fleet budget qualification incomplete; set and justify those missing operational limits rather than declaring historical success.
-
-No line-count, size or speed target can waive replay, revocation, rollback or uncertainty guarantees.
-
-## 10 Consumer cut and completion criteria
-
-Select a consumer only after its relevant gates pass. Its review must decide:
-
-1. Rust API changes, including custom commit callbacks and independent signature helpers.
-
-2. Exact supplier/package identities and coordinated receiver/browser artifacts.
-
-3. The selected persistence supplier and existing-state disposition: exact stable-format preservation, an explicitly authorized state conversion, or a separately authorized hard cut with legacy refusal.
-
-4. Browser journal/key custody, pending issuer work and recovery evidence.
-
-5. Authority refresh/readiness, host rollback, certification and application rechecks.
-
-6. Operational rollback and external-effect reconciliation after the cut.
-
-Keep shadow comparison observational: no double signing, double replay consumption or duplicated business effects. Use isolated fixtures for destructive failures.
-
-A hard cut does not mean reinstall by default. No local document authorizes erasing host data. An incompatible backing must refuse; any importer/reset/reinstall needs the consumer's explicit disposition and installed recovery proof. Restoring an old binary alone does not restore compatible data or undo external effects.
-
-Completion of the volatile milestone requires a consumer contract inventory, independent vectors, both proof mechanisms, bounded memory state and loss refusal, issuer/browser interruption evidence, actual Wasm lifecycle results and accepted costs. Each claimed simplification lists the surviving owner, deleted path and invariant coverage. Stable storage, retained upgrades and cross-backend equivalence require separate qualification.
-
-Report volatile Auth qualification and stable-storage adoption separately. Completion of the durable milestone additionally requires qualified `ic-storage` integration and the selected consumer state/recovery disposition; successful volatile qualification does not establish that outcome.
-
-Only after a qualified replacement and consumer decision exist should release/delivery machinery be integrated through the shared owners. Do not reproduce the old release system as an initialization task.
+## Consumer cutover
+
+Before cutover, identify the exact issuer, receiver and browser versions, the
+disposition of existing stable state and journals, and who retains pending
+signing and logout evidence. Qualify authority refresh, rollback and application
+permission checks with the consumer. A rollback must account for external
+effects already dispatched. Any reset or conversion of live state requires
+explicit authorization.
+
+Use the [current qualification evidence](compatibility.md#current-evidence-by-boundary)
+and [installed cost measurements](../development/installed-costs.md) when assessing
+a deployment. Production resource ceilings require a matched workload and a
+consumer decision. The [original recode acceptance plan](https://github.com/dragginzgame/ic-auth/blob/932e5695a5904802ccefdfd7aca23ceb76d40e56/docs/design/DESIGN.md#implementation-and-qualification)
+records the historical sequence and measurements.

@@ -30,16 +30,10 @@ grant payload to 4,096 before allocation. Valid fresh grants fit in at most
 16 grants and 32 aggregate scope entries. Per-role and aggregate scope limits
 have separate owners even though both currently equal 32.
 
-The codec's `ClaimsError` is a provisional Rust API. It preserves structural
-refusals without depending on the old certificate-issuance/canonical error tree.
-Future Wire projection still needs its own exact refusal mapping and tests.
-No text/Serde projection for audience IDs, credential proof transport, browser
-principal derivation, signature verification or authority admission is supplied
-by this slice. Retained completed issuer results may need their separately
-qualified recovery bounds; the fresh codec must not be used to discard them.
+`ClaimsError` reports structural refusals during claims decoding. The Wire
+envelope carries opaque claims bytes. Proof verification and authority checks
+run after the receiver selects trusted context.
 
-Run `make test-claims` for the new boundary and `make test-request` for the
-existing request contract. `make lint-protocol`, `make doc-protocol` and
-`make check-protocol-wasm` cover the two implemented protocol packages; Wasm
-compilation is not installed execution. Current independent fixtures and generated Rust/browser interoperability own
-encoding acceptance; old/new differential decoding is no longer required.
+Run `make test-claims` for the signed layout and `make test-request` for unsigned
+requests. See the [Wire boundary](wire-boundary.md) for independent frames and
+Rust/browser interoperability.

@@ -63,4 +63,4 @@ The root-only product graph selects Platform ECDSA without Ed25519 or BLS.
 The issuer-only and codec-only graphs remain separately selectable. Native and
 Wasm library compilation do not establish installed-host behavior or session
 admission. Aggregate certified-proof charging and claims binding are implemented
-by the complete coordinator; receiver/storage policy remains separate work.
+by the [complete certified verifier](certified-verification-boundary.md).

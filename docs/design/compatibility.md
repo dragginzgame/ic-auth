@@ -72,8 +72,9 @@ can roll back the upgrade. See the
 
 ## Evidence required before replacement claims
 
-Use the same behavioral fixtures in both modes. Installed upgrades and failed
-upgrade rollback additionally exercise the stable allocation and lifecycle hooks.
+Run the receiver policy fixtures against heap state and verify retained behavior
+after stable reopen. Installed upgrade and rollback cases exercise the stable
+allocation and canister lifecycle hooks.
 
 | Boundary | Required evidence |
 | --- | --- |

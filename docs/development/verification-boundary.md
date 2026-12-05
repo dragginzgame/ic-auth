@@ -82,8 +82,8 @@ authenticates canister signatures and certificate time. The
 [root verifier](root-delegation-boundary.md) authenticates issuer grants under
 protected enrollment. The [complete certified verifier](certified-verification-boundary.md)
 now shares common context, budget and immutable claims evidence with Ed25519.
-Receiver/session policy, both backends, actual Wasm lifecycle and
-consumer cutover remain separate qualification obligations.
+See the [receiver checks](memory-receiver-boundary.md) for session policy and the
+[installed harness](../../qualification/ic-auth-host-conformance/README.md) for upgrade and rollback coverage.
 
 ## Protected credential dispatch
 

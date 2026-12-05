@@ -30,7 +30,7 @@ ic-wire = "0.34.4"
 serde = "1.0.229"
 sha2 = "0.11.1"
 tokio = "1.54.1"
-toko-tooling = "=0.47.7"
+toko-tooling = "=0.48.3"
 
 [workspace.lints.cargo]
 unused_dependencies = "deny"

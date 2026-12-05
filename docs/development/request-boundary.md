@@ -1,11 +1,7 @@
-# Initial request boundary
+# Unsigned session requests
 
-The first implementation covers passive scope labels and unsigned session
-requests. This is an independent slice of architecture stage 2, not a complete
-protocol implementation or authority to admit sessions. The original slice shipped
-in the 0.1.0 source milestone; current versions are in the manifests. Current
-publication eligibility and authorization are documented in
-[publication scope](publication.md).
+The request carries the browser’s requested scopes and TTL. The receiver
+evaluates it against the signed grant and host policy during admission.
 
 | Contract | Owner | Independent evidence |
 | --- | --- | --- |

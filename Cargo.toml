@@ -10,7 +10,7 @@ license-file = "LICENSE.md"
 
 [workspace.dependencies]
 # Production
-ic-auth-protocol-types = { version = "0.45.0", path = "crates/ic-auth-protocol-types" }
+ic-auth-protocol-types = { version = "0.45.1", path = "crates/ic-auth-protocol-types" }
 ic-platform = { version = "0.35.1", default-features = false }
 ic-platform-types = { version = "0.21.6", default-features = false }
 ic-storage = "0.80.0"
@@ -20,7 +20,7 @@ serde = { version = "1.0.229", features = ["derive"] }
 serde_bytes = "0.11.19"
 sha2 = "0.11.1"
 # Tests and tooling
-toko-tooling = "=0.47.7"
+toko-tooling = "=0.48.3"
 
 [workspace.lints.cargo]
 unused_dependencies = "deny"

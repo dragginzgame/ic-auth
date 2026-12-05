@@ -2,6 +2,12 @@
 
 The `protocol-types` group covers `ic-auth-protocol-types`. Its separate ledger follows [0.43.2](../history.md#0486---2026-11-19).
 
+## [0.45.1] - 2026-12-05
+
+### 📚 Documentation
+
+- Clarify how the issuer and receiver use the shared protocol values.
+
 ## [0.45.0] - 2026-12-01
 
 ### ⚠️ Breaking

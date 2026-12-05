@@ -50,7 +50,7 @@ help:
 	  'doc-protocol    Rustdoc for the implemented protocol APIs' \
 	  'check-protocol-wasm  Compile the protocol packages for wasm32' \
 	  'fmt / fmt-check  Format or check Rust and Cargo manifests' \
-	  'toko-cloc       Run this standalone command for classified Rust LOC' \
+	  'tcloc           Run this standalone command for classified Rust LOC' \
 	  'See docs/development/tooling.md for setup and qualification scope.'
 
 snapshot-check:

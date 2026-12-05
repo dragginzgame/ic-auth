@@ -2,7 +2,6 @@
 
 Passive validated authentication protocol values shared by IC Auth and its Wire contracts.
 
-This pre-1.0 library belongs to the current IC Auth contract. Stable storage and
-production consumer integration remain future work. See the
+The issuer and receiver in `ic-auth` use these values for admission and verification. See the
 [repository](https://github.com/dragginzgame/ic-auth) for design, features and
 qualification evidence. Licensed under the included Toko Studios Network Licence.

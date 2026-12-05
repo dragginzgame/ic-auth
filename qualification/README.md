@@ -7,8 +7,7 @@ packages; product packages must never depend on them.
 `ic-auth-wire-conformance` uses the selected published `ic-wire` against 37 fixed
 current frames independently assembled without Auth/Wire and 296 retained resource
 expectations (historical measurement provenance is documented beside the fixtures).
-It owns its own dependency catalog and lock. Its private version is independent
-of product releases. The old codec is no longer a dependency in either workspace.
+All four qualification packages share the workspace catalog and lockfile.
 
 Run `make qualify-wire` and `make lint-wire-qualification` from the repository
 root. For browser generation and comparison, use `make qualify-wire-browser`;
@@ -34,6 +33,6 @@ and installation-bound enrollment calls with atomic key/metadata publication. Se
 [setup and evidence](ic-auth-host-conformance/README.md); run `make qualify-host`
 with a prepared PocketIC 16.x server, and `make lint-host`.
 
-The shared `make deps-list`, `make deps-update` and `toko-cloc` commands discover
+The shared `make deps-list`, `make deps-update` and `tcloc` commands discover
 this workspace automatically. See
 [tooling setup](../docs/development/tooling.md) for compiler and tooling selection.

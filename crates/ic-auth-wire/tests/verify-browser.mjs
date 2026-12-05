@@ -78,14 +78,13 @@ try {
   for (const { name, codec, value, request } of admissionCases(credential, establish)) {
     check(name, codec, value, request);
   }
-  const retired = certifiedCredential();
-  const cert = retired.proof.value.delegation.cert;
-  cert.aud.tag = 'Fleet';
-  assert.throws(() => credential.encodeRequest(retired), 'retired audience tag');
-  cert.aud.tag = 'Application';
-  const { canonical_network_id, application_id } = cert.aud.value;
-  cert.aud.value = { canonical_network_id, fleet_id: application_id };
-  assert.throws(() => credential.encodeRequest(retired), 'retired application field');
+  const unknownAudience = certifiedCredential();
+  unknownAudience.proof.value.delegation.cert.aud.tag = 'Unknown';
+  assert.throws(() => credential.encodeRequest(unknownAudience), 'unknown audience tag');
+
+  const missingApplication = certifiedCredential();
+  delete missingApplication.proof.value.delegation.cert.aud.value.application_id;
+  assert.throws(() => credential.encodeRequest(missingApplication), 'missing application_id');
   assert.equal(checked.size, frames.size);
   const redundant = Buffer.from(frames.get('logout-InvalidCaller').slice(0, 22) + '820000', 'hex');
   assert.deepEqual(logout.decodeResponse(redundant), { tag: 'InvalidCaller', value: null });

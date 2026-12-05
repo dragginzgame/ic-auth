@@ -2,6 +2,12 @@
 
 The `wire` group covers `ic-auth-wire`. Its separate ledger follows [0.45.0](../history.md#0485---2026-11-19).
 
+## [0.54.1] - 2026-12-05
+
+### 🧪 Testing
+
+- Check browser credential encoding rejects an unknown audience tag and an application audience missing `application_id`. [#28 — Remove retired audience spellings from browser codec qualification](https://github.com/dragginzgame/ic-auth/issues/28)
+
 ## [0.54.0] - 2026-12-01
 
 ### ⚠️ Breaking

@@ -3,18 +3,16 @@
 Use Rust 1.100.0, pinned in `rust-toolchain.toml`. The root virtual workspace
 contains three product packages under `crates/`. Each inherits
 shared package fields, lints and the exact Toko source-tooling dev-dependency.
-`qualification/` is an independent workspace containing current Wire fixture
-checks and certified issuer fixtures. Ordinary integration tests
+`qualification/` is an independent workspace for Wire and certified-proof
+conformance, the installed host harness and its Wasm fixture. Ordinary integration tests
 stay in the product crates.
 
 ## Installed selection
 
-Toko Tooling **0.47.7** is selected by Cargo and installed through its authenticated
-exporter. Cargo.lock and `.toko-tooling.snapshot` identify archive SHA-256
-`7c5c3b933f0dfd2991fccb69e2b792f8b5327cc36043deab48564eba64d0b8fb`.
-The release source is
-[`52f51d71962b98f6fd2e4b01892288ad4a78159b`](https://github.com/dragginzgame/toko-tooling/tree/52f51d71962b98f6fd2e4b01892288ad4a78159b).
-Do not hand-edit the receipt or installed vendor files.
+Both workspaces select the same exact Toko Tooling release. The authenticated
+exporter records the installed version, archive checksum and managed files in
+the [snapshot receipt](../../.toko-tooling.snapshot). Run `make toko-tooling-check`
+to verify both Cargo selections and the installed bytes.
 
 The executable selections are `make/consumer.mk`, `make/cargo-dependencies.mk`,
 the formatting hook, the common-tools and failure-evidence composite actions,
@@ -39,11 +37,8 @@ owners and guarantees; dependency adoption does not trigger publication.
 | Publication | [Exact-package Cargo commands](publication.md#package-and-publish) | Authorized upload; fresh final-source, archive and registry admission |
 | Recovery | Diagnose retained failing-phase logs and rerun its affected command | Failed phase; changed inputs invalidate affected prior results |
 
-No shared release adapter is installed yet. The documented direct Cargo release
-path remains the fallback; it has no cross-command proof admission or automatic
-resume. Repeated archive tests establish packaged-source behavior separately from
-workspace tests. A future adapter must qualify dispatch, invalidation and failure
-recovery before replacing that path.
+Auth uses [direct Cargo publication](publication.md#package-and-publish). Archive
+tests exercise the packaged sources outside the development workspace.
 
 From the repository root on a fresh checkout:
 
@@ -153,7 +148,7 @@ or `cargo check --locked -p ic-auth-wire --lib --target wasm32-unknown-unknown`.
 `check-protocol-wasm` requires the Rust toolchain's `wasm32-unknown-unknown` target
 and proves compilation only. No full replacement, installed lifecycle or release
 gate is implied. `make fmt` writes the same Rust/manifest selection checked by
-`fmt-check`. The configured hook was exercised by the 0.1.0 source milestone.
+`fmt-check`.
 
 `toko-tooling-check` admits product members/lock and the installed snapshot.
 Its local qualification prerequisite uses the same shared declaration/lock
@@ -185,8 +180,7 @@ per-target logs, timings and GitHub job summaries. CI explicitly sets
 `VALIDATION_REPOSITORY_ROOT` to the checkout because the runner lives under
 `vendor/toko-tooling`. Each invocation retains its own log directory beneath
 `$RUNNER_TEMP/auth-validation`. The failure action selects that directory through
-the input introduced by
-[Toko Tooling #392](https://github.com/dragginzgame/toko-tooling/issues/392).
+its configured log-directory input.
 
 A separate Linux job installs pinned Actionlint, ShellCheck and Gitleaks, validates
 the workflow, and scans complete Git history once with secrets fully redacted.
@@ -198,12 +192,6 @@ installer, `scripts/ci/setup.pl` passes a bounded, redacted failure excerpt to
 `tee` and preserves the command’s exit status. Gitleaks
 output stays fully redacted. Installed host/SDK lifecycle qualification remains a
 separate gate; Wasm coverage here proves compilation only.
-
-The CI wiring was exercised locally through the shared runner and a disposable
-failure probe: a failing first target withheld later targets, a failed Cargo
-fetch retained exit 42 through `tee`, and the action's collection shell archived
-the selected logs, timings and summary. This does not claim hosted upload or
-macOS execution of the changed workflow; those remain checks of the next CI run.
 
 ## Private browser client
 
@@ -314,8 +302,8 @@ observations and exclusions; these are not accepted production budgets.
 make deps-list
 make deps-update
 make deps-update DEPENDENCY_PACKAGE=toko-tooling
-toko-cloc -d 1
-toko-cloc --docs .
+tcloc -d 1
+tcloc --docs .
 ```
 
 `deps-list` shows the independent `auth`, `wire` and `protocol-types` release groups.
@@ -326,10 +314,10 @@ manifest requirements or roll back earlier lock changes. Review the locks.
 The exact Toko pin changes only by deliberate selection; after updating that pin
 and lock, use `make toko-tooling-preview` and `make toko-tooling-update`.
 
-`toko-cloc` selects the current checkout's reporter and reports both Rust
+`tcloc` selects the current checkout's reporter and reports both Rust
 workspaces when present. Use `--docs .` to rank tracked Markdown files in Auth by
 nonblank line count. The repository-local launcher is
-`bash vendor/toko-tooling/scripts/dev/toko-cloc`. For direct prepared-tool use:
+`bash vendor/toko-tooling/scripts/dev/tcloc`. For direct prepared-tool use:
 
 ```sh
 export PATH="$PWD/.tools/host/bin:$PWD/.tools/rust/common/bin:$PATH"
@@ -358,4 +346,4 @@ fixtures and range builders stay qualification-only.
 
 See the reviewed upstream
 [adoption guide](https://github.com/dragginzgame/toko-tooling/blob/3521358185ba74fd0679450c09b3904315e9ef19/docs/adoption/consuming-snapshots.md)
-and [LOC setup](https://github.com/dragginzgame/toko-tooling/blob/3521358185ba74fd0679450c09b3904315e9ef19/docs/fleet/fleet-tools.md#cargo-workspace-loc-report).
+and [LOC setup](https://github.com/dragginzgame/toko-tooling/blob/4db5c62e6b24228278319c264ebba0d6d3d96fa6/docs/fleet/fleet-tools.md#cargo-workspace-loc-report).
