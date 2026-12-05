@@ -32,7 +32,6 @@ fn browser_logout_authenticates_every_selector_without_charging_or_revoking_anot
         .prepare_issue(other_account, &request(), policy(), authority(), 10)
         .unwrap();
     let usage = issuer.usage();
-    let credit = issuer.available_credit();
     for (caller, owner, epoch, id) in [
         (Principal::anonymous(), account(), 1, request().login_id),
         (account(), account(), 1, request().login_id),
@@ -51,7 +50,6 @@ fn browser_logout_authenticates_every_selector_without_charging_or_revoking_anot
             Err(E::Denied)
         );
         assert_eq!(issuer.usage(), usage);
-        assert_eq!(issuer.available_credit(), credit);
     }
     assert_eq!(
         issuer.revoke_browser(browser(), account(), 1, request().login_id, 10),
@@ -68,7 +66,6 @@ fn browser_logout_authenticates_every_selector_without_charging_or_revoking_anot
         .record_nonce(third, authority(), [1; 16], 10)
         .unwrap();
     assert_eq!(issuer.usage(), usage);
-    assert_eq!(issuer.available_credit(), credit);
 }
 
 #[test]
@@ -141,7 +138,6 @@ fn browser_logout_fences_renewal_completion_but_retains_original_results_and_dea
         .unwrap();
     issuer.dispatch(pending, authority(), 15).unwrap();
     let usage = issuer.usage();
-    let credit = issuer.available_credit();
     assert_eq!(
         issuer.revoke_browser(browser(), account(), 1, input.login_id, 16),
         Ok(100)
@@ -176,7 +172,6 @@ fn browser_logout_fences_renewal_completion_but_retains_original_results_and_dea
         Ok(100)
     );
     assert_eq!(issuer.usage(), usage);
-    assert_eq!(issuer.available_credit(), credit);
 }
 
 #[test]

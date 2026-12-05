@@ -120,7 +120,7 @@ receiver/Ed25519 features alongside its issuer feature.
 The tests install actual Wasm and establish:
 
 - Traps after host leaf mutation, system root publication and Auth completion
-  restore the previous issuer phase, reservations, credit and certified root.
+  restore the previous issuer phase, reservations and certified root.
   A host publication error must become an enclosing trap to achieve this rollback.
 - A successful completion verifies against the simulator's actual IC root key,
   actual query certificate and canonical Auth claims. Completed retries skip

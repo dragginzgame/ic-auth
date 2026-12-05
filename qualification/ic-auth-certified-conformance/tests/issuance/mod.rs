@@ -30,8 +30,6 @@ fn approved(f: &Fixture) -> (StableIssuer, IssuerTicket) {
         max_operations_per_account: 4,
         max_devices_per_account: 2,
         max_result_bytes: 1_000_000,
-        issuance_burst: 32,
-        issuance_refill_interval_ns: 1,
     };
     let policy = IssuerPolicy {
         ext: None,

@@ -28,10 +28,6 @@ pub struct IssuerConfig {
     /// Exact canonical claims lengths, plus 64 bytes for each Ed25519 signature.
     /// Counts bound other records; this is not an allocator/heap byte measurement.
     pub max_result_bytes: u64,
-    /// Fresh-intent credit starts full, unlike receiver proof/logout budgets.
-    pub issuance_burst: u32,
-    /// Trusted nanoseconds per replenished fresh-intent credit.
-    pub issuance_refill_interval_ns: u64,
 }
 
 ///
@@ -368,7 +364,7 @@ pub struct IssuerPruned {
 /// IssuerError
 ///
 /// Typed refusal. Records remain unchanged on ordinary errors; trusted clock
-/// observations and charged fresh-intent attempts are retained.
+/// observations are retained.
 ///
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -389,8 +385,6 @@ pub enum IssuerError {
     EpochClosed,
     /// Physical counts, result reservation or generation space are exhausted.
     Capacity,
-    /// Fresh-intent credit is exhausted.
-    Throttled,
     /// Trusted time moved backward.
     Clock,
     /// Explicit close or interrupted publication has disabled this instance.
@@ -408,7 +402,6 @@ impl fmt::Display for IssuerError {
             Self::Expired => "issuer deadline expired",
             Self::EpochClosed => "issuer epoch closed",
             Self::Capacity => "issuer capacity exhausted",
-            Self::Throttled => "issuer attempt budget exhausted",
             Self::Clock => "issuer clock moved backwards",
             Self::Closed => "issuer closed",
         })

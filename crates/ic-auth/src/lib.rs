@@ -39,11 +39,7 @@ pub mod root_delegation;
 #[cfg(any(feature = "ed25519-verification", feature = "certified-verification"))]
 pub mod verification;
 
-#[cfg(any(
-    feature = "issuer-stable",
-    feature = "ed25519-verification",
-    feature = "certified-verification"
-))]
+#[cfg(any(feature = "ed25519-verification", feature = "certified-verification"))]
 mod work_budget;
 
 #[cfg(all(

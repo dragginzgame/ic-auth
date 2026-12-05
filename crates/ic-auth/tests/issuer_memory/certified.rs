@@ -65,7 +65,6 @@ fn certified_result_capacity_is_reserved_before_publication_and_retry_is_free() 
 fn certified_publication_is_once_and_retained_retries_never_recreate_a_leaf() {
     let (mut issuer, t) = approved();
     let before = issuer.usage();
-    let credit = issuer.available_credit();
     let mut leaves = Vec::new();
     let result = issuer
         .complete_certified(t, certified(), 13, |p| {
@@ -81,7 +80,6 @@ fn certified_publication_is_once_and_retained_retries_never_recreate_a_leaf() {
     assert_eq!(before.result_bytes, original.len() as u64);
     assert_eq!(leaves.len(), 1);
     assert_eq!(issuer.usage(), before);
-    assert_eq!(issuer.available_credit(), credit);
     issuer.revoke(account(), 1, request().login_id, 14).unwrap();
     issuer.restart(15).unwrap();
     leaves.clear(); // Host has pruned/lost its leaf. Retained claims are not permission to sign.

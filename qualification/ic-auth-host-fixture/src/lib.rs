@@ -446,8 +446,6 @@ pub struct Observation {
     pub progress: Progress,
     /// Physical login/operation/result-byte reservations.
     pub usage: (u32, u32, u64),
-    /// Retained issuance credit.
-    pub credit: u32,
     /// Exact completed claims, empty before completion.
     pub claims: Vec<u8>,
     /// Host signature subtree root, including the empty state.

@@ -207,11 +207,9 @@ fn epoch_or_boot_overflow_refuses_without_forgetting_records_or_advancing_other_
         .prepare_issue(Principal::from_slice(&[2]), &r, policy(), authority(), 1)
         .unwrap();
     let usage = issuer.usage();
-    let credit = issuer.available_credit();
     assert_eq!(issuer.prune(31, 0), Ok(IssuerPruned::default()));
     assert_eq!(issuer.prune(31, 32), Err(E::Capacity));
     assert_eq!(issuer.usage(), usage);
-    assert_eq!(issuer.available_credit(), credit);
     assert_eq!(issuer.observed_at_ns(), 31);
     assert_consistent(&issuer);
     assert_eq!(issuer.restart(31), Err(E::Capacity));

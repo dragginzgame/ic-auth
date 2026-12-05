@@ -43,8 +43,6 @@ fn issuer() -> MemoryIssuer {
             max_operations_per_account: 3,
             max_devices_per_account: 2,
             max_result_bytes: 10_000,
-            issuance_burst: 5,
-            issuance_refill_interval_ns: 1,
         },
         0,
     )

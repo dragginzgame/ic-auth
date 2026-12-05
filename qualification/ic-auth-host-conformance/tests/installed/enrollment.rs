@@ -355,7 +355,6 @@ async fn stable_auth_upgrade_and_failed_reopen_preserve_session_logout_and_certi
     assert_eq!(retained.root, issued.root);
     assert!(!retained.signature.is_empty());
     assert_eq!(retained.usage, issued.usage);
-    assert_eq!(retained.credit, issued.credit);
     assert!(matches!(
         control(&pic, id, second_caller, &second_login)
             .await

@@ -1,5 +1,5 @@
 //! Browser binding and sequence admission; initial issue and renewal share all
-//! operation reservation, charging, dispatch and completion rules.
+//! operation reservation, dispatch and completion rules.
 use super::{
     IssueRequest, IssuerAuthority, IssuerError, IssuerTicket, Login, MemoryIssuer, Operation,
     RenewRequest, RenewalSelection, RetainedRenewal,
@@ -10,7 +10,7 @@ use sha2::{Digest, Sha256};
 
 impl MemoryIssuer {
     /// Authenticate the ingress browser against retained state and select the
-    /// original inputs for current application approval. No clock, quota, credit,
+    /// original inputs for current application approval. No clock, quota,
     /// nonce or sequence changes. This is not a signing/reservation token;
     /// `prepare_renewal` rechecks binding and current state after any await.
     pub fn preflight_renewal(

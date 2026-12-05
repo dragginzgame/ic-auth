@@ -25,10 +25,7 @@ mod renewal;
 mod retention;
 mod types;
 
-use crate::{
-    claims::{encode_claims, validate_grants},
-    work_budget::{BudgetError, WorkBucket},
-};
+use crate::claims::{encode_claims, validate_grants};
 use ic_auth_protocol_types::{DelegatedRoleGrant, PortableClaims, Principal};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -264,7 +261,7 @@ impl Operation {
 ///
 /// MemoryIssuer
 ///
-/// One bounded owner of account bindings, issuer operations and fresh-intent credit.
+/// One bounded owner of account bindings and issuer operations.
 /// Do not clone a live instance or reconstruct it to recover lost state.
 ///
 
@@ -274,7 +271,6 @@ pub struct MemoryIssuer {
     operation_expiry: BTreeSet<Expiry>,
     idle_logins: BTreeSet<Expiry>,
     usage: IssuerUsage,
-    budget: WorkBucket,
     observed: u64,
     epoch: u64,
     boot: u64,
@@ -283,7 +279,7 @@ pub struct MemoryIssuer {
 }
 
 impl MemoryIssuer {
-    /// Create genuinely new state with full initial fresh-intent credit.
+    /// Create genuinely new state.
     /// This cannot restore old login, nonce, result or external-effect evidence.
     pub(crate) fn new_fresh(config: IssuerConfig, now_ns: u64) -> Result<Self, IssuerError> {
         if config.issuer == Principal::anonymous()
@@ -297,12 +293,6 @@ impl MemoryIssuer {
             return Err(IssuerError::Invalid);
         }
         Ok(Self {
-            budget: WorkBucket::new_full(
-                config.issuance_burst,
-                config.issuance_refill_interval_ns,
-                now_ns,
-            )
-            .map_err(|_| IssuerError::Invalid)?,
             config,
             accounts: BTreeMap::new(),
             operation_expiry: BTreeSet::new(),
@@ -317,7 +307,7 @@ impl MemoryIssuer {
     }
 
     /// Current epoch for new work. Pruning closes consumed IDs; restart also fences
-    /// callbacks. Neither resets retained state, generation counters or credit.
+    /// callbacks. Neither resets retained state or generation counters.
     #[must_use]
     pub const fn epoch(&self) -> u64 {
         self.epoch
@@ -327,43 +317,6 @@ impl MemoryIssuer {
     #[must_use]
     pub const fn usage(&self) -> IssuerUsage {
         self.usage
-    }
-
-    /// Retained credit, without lazy refill or a clock observation.
-    #[must_use]
-    pub const fn available_credit(&self) -> u32 {
-        self.budget.available()
-    }
-
-    /// Check fresh-work credit before fetching application data or entropy.
-    /// The host supplies the authenticated account and trusted time. A retained
-    /// operation passes even at zero credit so [`Self::prepare_issue`] can check
-    /// the full request for replay or conflict. Success reserves no credit.
-    ///
-    /// # Errors
-    /// Returns [`IssuerError::Throttled`] for fresh work with no credit at
-    /// `now_ns`, or the same closed-owner and clock errors as preparation.
-    pub fn check_issue_credit(
-        &self,
-        account: Principal,
-        epoch: u64,
-        operation_id: [u8; 32],
-        now_ns: u64,
-    ) -> Result<(), IssuerError> {
-        self.check_time(now_ns)?;
-        if self
-            .accounts
-            .get(&account)
-            .is_some_and(|owner| owner.operations.contains_key(&(epoch, operation_id)))
-        {
-            return Ok(());
-        }
-        let (available, _) = self.budget.refilled_balance(now_ns);
-        if available == 0 {
-            return Err(IssuerError::Throttled);
-        }
-
-        Ok(())
     }
 
     /// Most recently observed trusted operation time, including ordinary refusals.
@@ -379,7 +332,7 @@ impl MemoryIssuer {
 
     /// Reserve an exact account-authenticated intent and its completed-result bytes
     /// before entropy, approval or signing. `account` must come from host authentication.
-    /// Only a newly retained intent spends credit. Exact retries keep their original deadlines.
+    /// Exact retries keep their original deadlines.
     pub fn prepare_issue(
         &mut self,
         account: Principal,
@@ -533,11 +486,6 @@ impl MemoryIssuer {
             .checked_add(bytes)
             .filter(|n| *n <= self.config.max_result_bytes)
             .ok_or(IssuerError::Capacity)?;
-        self.budget.charge(now_ns, 1).map_err(|e| match e {
-            BudgetError::Exhausted => IssuerError::Throttled,
-            BudgetError::ClockRollback => IssuerError::Clock,
-            BudgetError::InvalidPolicy => IssuerError::Invalid,
-        })?;
         // No fallible tail. A native unwind between these writes leaves us closed;
         // an IC host still owns rollback of the enclosing transaction.
         self.open = false;
@@ -847,8 +795,7 @@ impl MemoryIssuer {
         Ok((owner, login))
     }
 
-    /// Fence all old callbacks/new operation IDs without clearing logins, results
-    /// or credit. This retains memory; it is not restoration after state loss.
+    /// Fence all old callbacks/new operation IDs without clearing logins or results. This retains memory; it is not restoration after state loss.
     pub fn restart(&mut self, now_ns: u64) -> Result<(), IssuerError> {
         self.observe(now_ns)?;
         let epoch = self.epoch.checked_add(1).ok_or(IssuerError::Capacity)?;
@@ -872,7 +819,7 @@ impl MemoryIssuer {
 
     fn check_time(&self, now: u64) -> Result<(), IssuerError> {
         self.check_open()?;
-        if now < self.observed || now < self.budget.observed_at_ns() {
+        if now < self.observed {
             return Err(IssuerError::Clock);
         }
         Ok(())

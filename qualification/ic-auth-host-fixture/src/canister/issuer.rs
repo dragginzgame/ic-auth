@@ -111,8 +111,6 @@ fn config() -> IssuerConfig {
         max_operations_per_account: 2,
         max_devices_per_account: 1,
         max_result_bytes: 4096,
-        issuance_burst: 4,
-        issuance_refill_interval_ns: 1_000_000_000,
     }
 }
 
@@ -354,7 +352,6 @@ pub(super) fn observe() -> Observation {
         let mut view = Observation {
             progress: Progress::Closed,
             usage: (0, 0, 0),
-            credit: 0,
             claims: Vec::new(),
             root: tree.digest(),
             certificate,
@@ -364,7 +361,6 @@ pub(super) fn observe() -> Observation {
         if let Some(issuer) = &s.issuer {
             let u = issuer.usage();
             view.usage = (u.logins, u.operations, u.result_bytes);
-            view.credit = issuer.available_credit();
             view.progress = match s.selected {
                 None => Progress::Empty,
                 Some((account, epoch, id)) => match issuer.reconcile(account, epoch, id) {

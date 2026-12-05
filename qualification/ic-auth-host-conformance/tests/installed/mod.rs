@@ -115,7 +115,6 @@ async fn observe(pic: &PocketIc, id: CanisterId, account: CanisterId) -> Observa
 fn unchanged(before: &Observation, after: &Observation) {
     assert_eq!(after.progress, before.progress);
     assert_eq!(after.usage, before.usage);
-    assert_eq!(after.credit, before.credit);
     assert_eq!(after.claims, before.claims);
     assert_eq!(after.root, before.root);
     assert!(after.signature.is_empty());
@@ -140,7 +139,6 @@ async fn traps_restore_issuer_leaf_and_system_root_then_original_completion_veri
     let before = observe(pic, id, account).await;
     assert_eq!(before.progress, Progress::Pending);
     assert_eq!((before.usage.0, before.usage.1), (1, 1));
-    assert_eq!(before.credit, 3);
     for fault in [
         Fault::Leaf,
         Fault::Root,
@@ -174,7 +172,6 @@ async fn traps_restore_issuer_leaf_and_system_root_then_original_completion_veri
     let complete = observe(pic, id, account).await;
     assert_eq!(complete.progress, Progress::Completed);
     assert_eq!(complete.usage, before.usage);
-    assert_eq!(complete.credit, before.credit);
     assert_ne!(complete.root, before.root);
     let claims = decode_claims(&complete.claims).unwrap();
     assert_eq!(claims.issuer.as_slice(), id.as_slice());

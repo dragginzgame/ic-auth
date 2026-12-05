@@ -148,8 +148,6 @@ pub(super) fn init(runtime: &ic_storage::MemoryRuntime<ic_storage::DefaultMemory
             max_operations_per_account: 1,
             max_devices_per_account: 1,
             max_result_bytes: 4096,
-            issuance_burst: 2,
-            issuance_refill_interval_ns: SECOND,
         },
         now,
     )

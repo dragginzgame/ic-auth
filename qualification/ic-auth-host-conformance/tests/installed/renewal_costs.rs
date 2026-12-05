@@ -41,7 +41,6 @@ async fn witness(
     assert_eq!(view.claims, expected.claims);
     assert_eq!(view.root, expected.root);
     assert_eq!(view.usage, expected.usage);
-    assert_eq!(view.credit, expected.credit);
     let root = PreparedRootKey::from_der(&pic.root_key().await.unwrap()).unwrap();
     let key = canister_key_der(Principal::from_slice(id.as_slice()), SEED).unwrap();
     verify_issuer_signature(
@@ -155,10 +154,8 @@ async fn renewal_witness_cost_observations() {
             assert_eq!(before.claims, after.claims);
             assert_eq!(before.usage, after.usage);
             assert_eq!(before.root, after.root);
-            assert_eq!(before.credit, after.credit);
         } else if name == "prepare-approved-renewal" {
             assert_eq!((after.usage.0, after.usage.1), (1, 2));
-            assert_eq!(after.credit, 3); // Five elapsed seconds refill to four, one renewal spends one.
             assert_eq!(after.root, original.root);
         } else {
             let claims = decode_claims(&after.claims).unwrap();
@@ -174,7 +171,6 @@ async fn renewal_witness_cost_observations() {
                 assert_eq!(after.claims, previous.claims);
                 assert_eq!(after.root, previous.root);
                 assert_eq!(after.usage, previous.usage);
-                assert_eq!(after.credit, previous.credit);
             }
             renewal = Some(after);
         }

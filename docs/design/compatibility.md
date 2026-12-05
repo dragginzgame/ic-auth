@@ -1,5 +1,11 @@
 # Compatibility and acceptance
 
+## Issuer upgrade to 0.58.0
+
+Remove `issuance_burst` and `issuance_refill_interval_ns` from issuer configuration, calls to `check_issue_credit` and issuer `available_credit`, and matches on `IssuerError::Throttled`. Issuance and renewal still return `IssuerError::Capacity` when retained state reaches its configured limits.
+
+The uncapped issuer can reopen a checkpoint sealed by 0.57.5. Reopen validates its retained records and discards its former rate-counter fields. Once the new issuer seals a checkpoint, 0.57.5 cannot reopen that checkpoint.
+
 ## Application audience names
 
 The current Rust and generated TypeScript models use `application_id` and the

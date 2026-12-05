@@ -37,7 +37,7 @@ impl Error for BudgetError {}
 
 #[derive(Debug, Eq, PartialEq)]
 #[cfg_attr(
-    any(feature = "receiver-stable", feature = "issuer-stable"),
+    feature = "receiver-stable",
     derive(serde::Serialize, serde::Deserialize)
 )]
 pub(crate) struct WorkBucket {
@@ -49,7 +49,7 @@ pub(crate) struct WorkBucket {
 }
 
 impl WorkBucket {
-    #[cfg(any(feature = "issuer-stable", feature = "receiver-stable"))]
+    #[cfg(feature = "receiver-stable")]
     pub(crate) fn matches(&self, capacity: u32, interval: u64, now: u64) -> bool {
         capacity > 0
             && interval > 0
@@ -77,23 +77,12 @@ impl WorkBucket {
         self.available
     }
 
-    #[cfg(feature = "issuer-stable")]
-    pub(crate) fn new_full(
-        capacity: u32,
-        interval_ns: u64,
-        now_ns: u64,
-    ) -> Result<Self, BudgetError> {
-        let mut bucket = Self::new(capacity, interval_ns, now_ns)?;
-        bucket.available = capacity;
-        Ok(bucket)
-    }
-
     pub(crate) const fn observed_at_ns(&self) -> u64 {
         self.observed_at_ns
     }
 
     /// Project the balance and last refill boundary at a checked, monotonic time.
-    pub(crate) fn refilled_balance(&self, now_ns: u64) -> (u32, u64) {
+    fn refilled_balance(&self, now_ns: u64) -> (u32, u64) {
         let elapsed = now_ns - self.refill_at_ns;
         let added = elapsed / self.interval_ns;
         let available = u64::from(self.available)

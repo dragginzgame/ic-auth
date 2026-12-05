@@ -9,7 +9,7 @@ stable-memory lease. For a canister with both roles and an Ed25519 receiver:
 
 ```toml
 [dependencies]
-ic-auth = { version = "0.57", features = ["receiver-stable", "issuer-stable", "ed25519-verification"] }
+ic-auth = { version = "0.58", features = ["receiver-stable", "issuer-stable", "ed25519-verification"] }
 ```
 
 | Owner | Cargo feature | Fresh installation |

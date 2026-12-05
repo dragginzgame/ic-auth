@@ -986,7 +986,7 @@ dependencies = [
 
 [[package]]
 name = "ic-auth"
-version = "0.57.5"
+version = "0.58.0"
 dependencies = [
  "ic-auth-protocol-types",
  "ic-platform",

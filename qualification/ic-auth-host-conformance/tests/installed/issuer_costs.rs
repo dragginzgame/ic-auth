@@ -81,7 +81,7 @@ async fn issuer_cost_observations() {
         match name {
             "prepare-approved-intent" => {
                 assert_eq!(after.progress, Progress::Pending);
-                assert_eq!((after.usage.0, after.usage.1, after.credit), (1, 1, 3));
+                assert_eq!((after.usage.0, after.usage.1), (1, 1));
                 assert_eq!(before.root, after.root);
             }
             "certified-completion" => {
@@ -97,7 +97,6 @@ async fn issuer_cost_observations() {
                 assert_eq!(after.claims, completed.claims);
                 assert_eq!(after.root, completed.root);
                 assert_eq!(after.usage, completed.usage);
-                assert_eq!(after.credit, completed.credit);
             }
         }
         println!(

@@ -36,7 +36,7 @@ production acceptance.
 
 | Package | Responsibility | Published version |
 | --- | --- | --- |
-| [`ic-auth`](crates/ic-auth/README.md) | Proof verification and bounded issuer and receiver state | 0.57.5 |
+| [`ic-auth`](crates/ic-auth/README.md) | Proof verification and bounded issuer and receiver state | 0.58.0 |
 | [`ic-auth-wire`](crates/ic-auth-wire/README.md) | Wire schemas and generated browser codecs | 0.54.1 |
 | [`ic-auth-protocol-types`](crates/ic-auth-protocol-types/README.md) | Validated protocol values | 0.45.1 |
 

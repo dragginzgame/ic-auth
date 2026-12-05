@@ -69,7 +69,6 @@ fn renewal_preserves_reference_identity_signed_bytes_and_original_binding() {
     assert_eq!(selection.policy, policy());
     assert_eq!(issuer.usage(), usage);
     assert_eq!(issuer.observed_at_ns(), 14);
-    assert_eq!(issuer.available_credit(), 19);
     let t = issuer
         .prepare_renewal(browser(), &input(1), authority(), 20)
         .unwrap();
@@ -87,7 +86,6 @@ fn renewal_preserves_reference_identity_signed_bytes_and_original_binding() {
     assert_eq!(issuer.usage().logins, 1);
     assert_eq!(issuer.usage().operations, 2);
     assert_eq!(issuer.usage().result_bytes, usage.result_bytes * 2);
-    assert_eq!(issuer.available_credit(), 18);
     assert_eq!(
         issuer
             .preflight_renewal(browser(), &input(2))
@@ -139,7 +137,6 @@ fn actual_browser_and_exact_login_grants_are_required_without_mutating_preflight
         );
     }
     assert_eq!(issuer.usage(), usage);
-    assert_eq!(issuer.available_credit(), 19);
     assert_eq!(issuer.observed_at_ns(), 20);
     issuer.preflight_renewal(browser(), &input(1)).unwrap();
     issuer.reconcile_renewal(browser(), &input(1)).unwrap();
@@ -196,7 +193,6 @@ fn next_sequence_requires_completed_prior_work_and_unknown_is_lookup_only() {
         assert_eq!(retained.intent.admission_deadline_ns, 30);
     }
     assert_eq!(issuer.usage().operations, 2);
-    assert_eq!(issuer.available_credit(), 18);
     issuer.complete(t, authority(), [7; 64], 22).unwrap();
     let next = issuer
         .prepare_renewal(browser(), &input(2), authority(), 23)
@@ -206,7 +202,6 @@ fn next_sequence_requires_completed_prior_work_and_unknown_is_lookup_only() {
         issuer.prepare_renewal(browser(), &input(1), authority(), 23),
         Ok(t)
     );
-    assert_eq!(issuer.available_credit(), 17);
 }
 
 #[test]
@@ -264,7 +259,6 @@ fn preflight_cannot_survive_revocation_or_replace_current_authority_checks() {
             issuer.prepare_renewal(browser(), &input(1), current, 16),
             Err(E::Denied)
         );
-        assert_eq!(issuer.available_credit(), 19);
         assert_eq!(issuer.usage().operations, 1);
     }
     let (mut issuer, _) = completed_login();
@@ -321,7 +315,6 @@ fn retained_completion_survives_restart_expiry_and_revocation_without_reissuing(
         issuer.prepare_renewal(browser(), &input(1), authority(), 500),
         Ok(t)
     );
-    assert_eq!(issuer.available_credit(), 17);
     issuer
         .revoke(account(), 1, request().login_id, 500)
         .unwrap();
@@ -342,7 +335,6 @@ fn retained_completion_survives_restart_expiry_and_revocation_without_reissuing(
         IssuerStatus::Completed(r) => assert_eq!(r.claims, original),
         _ => panic!("retained completion changed"),
     }
-    assert_eq!(issuer.available_credit(), 17);
 }
 
 #[test]
@@ -370,7 +362,6 @@ fn account_issue_cannot_be_reclassified_as_a_renewal_with_the_same_id() {
         Some(IssuerStatus::Pending(t))
     );
     assert_eq!(issuer.usage(), usage);
-    assert_eq!(issuer.available_credit(), 18);
 }
 
 #[test]
@@ -409,12 +400,37 @@ fn fresh_epoch_cannot_replace_an_unknown_renewal_or_recover_a_lost_binding() {
         Err(E::Denied)
     ));
     assert_eq!(lost.usage().logins, 0);
-    assert_eq!(lost.available_credit(), 20);
 }
 
 #[test]
-fn renewal_uses_shared_capacity_and_budget_without_consuming_refused_sequences() {
-    for limit in 0..4 {
+fn renewals_at_one_timestamp_keep_sequence_and_capacity_checks() {
+    let mut cfg = config();
+    cfg.max_operations = 33;
+    cfg.max_operations_per_account = 33;
+    let mut issuer = super::fresh_issuer(cfg, 0).unwrap();
+    let initial = prepare(&mut issuer);
+    finish(&mut issuer, initial, 10);
+    for sequence in 1..=32 {
+        let renewal = input(sequence);
+        let ticket = issuer
+            .prepare_renewal(browser(), &renewal, authority(), 10)
+            .unwrap();
+        finish(&mut issuer, ticket, 10);
+        assert_eq!(
+            issuer.prepare_renewal(browser(), &renewal, authority(), 10),
+            Ok(ticket)
+        );
+    }
+    assert_eq!(issuer.usage().operations, 33);
+    assert_eq!(
+        issuer.prepare_renewal(browser(), &input(33), authority(), 10),
+        Err(E::Capacity)
+    );
+}
+
+#[test]
+fn renewal_uses_shared_capacity_without_consuming_refused_sequences() {
+    for limit in 0..3 {
         let mut cfg = config();
         match limit {
             0 => {
@@ -423,7 +439,6 @@ fn renewal_uses_shared_capacity_and_budget_without_consuming_refused_sequences()
             }
             1 => cfg.max_operations_per_account = 1,
             2 => cfg.max_result_bytes = fixture("claims").len() as u64 + 64,
-            3 => cfg.issuance_burst = 1,
             _ => unreachable!(),
         }
         let mut issuer = super::fresh_issuer(cfg, 0).unwrap();
@@ -432,14 +447,9 @@ fn renewal_uses_shared_capacity_and_budget_without_consuming_refused_sequences()
         let usage = issuer.usage();
         assert_eq!(
             issuer.prepare_renewal(browser(), &input(1), authority(), 20),
-            Err(if limit == 3 {
-                E::Throttled
-            } else {
-                E::Capacity
-            })
+            Err(E::Capacity)
         );
         assert_eq!(issuer.usage(), usage);
-        assert_eq!(issuer.available_credit(), if limit == 3 { 0 } else { 19 });
         assert!(
             issuer
                 .reconcile_renewal(browser(), &input(1))
@@ -447,17 +457,6 @@ fn renewal_uses_shared_capacity_and_budget_without_consuming_refused_sequences()
                 .is_none()
         );
         assert!(issuer.preflight_renewal(browser(), &input(1)).is_ok());
-        if limit == 3 {
-            let a = super::IssuerAuthority {
-                expires_at_ns: 200,
-                ..authority()
-            };
-            // At refill 100 the original window has expired: credit cannot revive it.
-            assert_eq!(
-                issuer.prepare_renewal(browser(), &input(1), a, 100),
-                Err(E::Expired)
-            );
-        }
     }
 }
 
@@ -494,5 +493,4 @@ fn initial_completion_cannot_unlock_an_inflight_renewal_or_impersonate_its_ident
         issuer.prepare_renewal(browser(), &input(1), authority(), 21),
         Ok(t)
     );
-    assert_eq!(issuer.available_credit(), 17);
 }

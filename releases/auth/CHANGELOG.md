@@ -2,6 +2,12 @@
 
 The `auth` group covers `ic-auth`. Its separate ledger follows [0.48.7](../history.md#0487---2026-11-19).
 
+## [0.58.0] - 2026-12-05
+
+### 🔧 Changed
+
+- Remove issuer rate limits for new credentials and renewals. The issuer can reopen 0.57.5 checkpoints with their existing login, replay and signing evidence. [Auth #30 — Remove the issuer-wide rate cap](https://github.com/dragginzgame/ic-auth/issues/30)
+
 ## [0.57.5] - 2026-12-05
 
 ### ➕ Added

@@ -83,8 +83,6 @@ fn config() -> IssuerConfig {
         max_operations_per_account: 8,
         max_devices_per_account: 2,
         max_result_bytes: 1_000_000,
-        issuance_burst: 20,
-        issuance_refill_interval_ns: 100,
     }
 }
 
@@ -176,7 +174,6 @@ fn canonical_output_matches_independent_signed_reference() {
     assert_eq!(result.admission_deadline_ns, 30);
     #[cfg(feature = "ed25519-verification")]
     verify_result(result);
-    assert_eq!(issuer.available_credit(), 18);
 }
 
 #[cfg(feature = "ed25519-verification")]
@@ -260,7 +257,6 @@ fn every_interruption_retains_one_dispatch_and_exact_result() {
                 Err(error) => assert_eq!(error, E::Dispatched),
             }
             assert_eq!(issuer.usage(), usage);
-            assert_eq!(issuer.available_credit(), 19);
         }
         assert_eq!(
             effects.len(),
@@ -325,7 +321,6 @@ fn stage_refusals_and_conflicting_callbacks_preserve_original_evidence() {
     assert_eq!(intent.admission_deadline_ns, 20);
     assert_eq!(intent.receipt_deadline_ns, 20);
     assert_eq!(issuer.usage(), usage);
-    assert_eq!(issuer.available_credit(), 19);
 }
 
 #[test]
@@ -355,7 +350,6 @@ fn stale_authority_restart_and_revocation_fence_pending_callbacks() {
         );
         assert_eq!(issuer.dispatch(t, current, 15).unwrap_err(), E::Denied);
         assert_eq!(lookup(&issuer, t), IssuerStatus::Unknown(t));
-        assert_eq!(issuer.available_credit(), 19);
     }
 }
 
@@ -384,11 +378,6 @@ fn completed_recovery_survives_expiry_revocation_and_restart_without_new_authori
     );
     assert!(matches!(lookup(&issuer, t), IssuerStatus::Completed(_)));
     assert_eq!(issuer.dispatch(t, current, 500).unwrap_err(), E::Denied);
-    assert_eq!(
-        issuer.available_credit(),
-        19,
-        "recovery does not even refill the budget"
-    );
     assert_eq!(issuer.epoch(), 2);
     assert!(
         issuer
@@ -429,7 +418,7 @@ fn exclusive_deadlines_are_captured_and_cannot_be_extended_on_retry() {
 }
 
 #[test]
-fn capacity_refusals_preserve_existing_reservations_and_fresh_intent_credit() {
+fn capacity_refusals_preserve_existing_reservations() {
     let result_bytes = fixture("claims").len() as u64 + 64;
     for limit in 0..4 {
         let mut cfg = config();
@@ -455,7 +444,6 @@ fn capacity_refusals_preserve_existing_reservations_and_fresh_intent_credit() {
             Err(E::Capacity)
         );
         assert_eq!(issuer.usage(), usage);
-        assert_eq!(issuer.available_credit(), 19);
         assert!(
             issuer
                 .reconcile(account(), 1, other.operation_id)
@@ -484,7 +472,6 @@ fn capacity_refusals_preserve_existing_reservations_and_fresh_intent_credit() {
                     11,
                 )
                 .unwrap();
-            assert_eq!(issuer.available_credit(), 18);
         }
         let usage = issuer.usage();
         // Physical expiry does not free reservations implicitly.
@@ -574,104 +561,47 @@ fn exact_identity_includes_binding_grants_and_policy() {
         ),
         Err(E::Conflict)
     );
-    assert_eq!(issuer.available_credit(), 19);
     assert_eq!(lookup(&issuer, t), IssuerStatus::Pending(t));
 }
 
 #[test]
-fn issue_credit_check_projects_refill_and_passes_retained_operations() {
+fn independent_accounts_issue_at_one_timestamp_up_to_retained_capacity() {
     let mut cfg = config();
-    cfg.issuance_burst = 1;
+    cfg.max_logins = 32;
+    cfg.max_operations = 32;
     let mut issuer = fresh_issuer(cfg, 0).unwrap();
-    let ticket = prepare(&mut issuer);
-    let r = request();
-    let usage = issuer.usage();
-    let other = Principal::from_slice(&[3]);
-
-    for _ in 0..2 {
+    for id in 1..=32 {
+        let caller = Principal::self_authenticating([id]);
+        let request = request();
+        let ticket = issuer
+            .prepare_issue(caller, &request, policy(), authority(), 10)
+            .unwrap();
         assert_eq!(
-            issuer.check_issue_credit(account(), r.epoch, r.operation_id, 11),
-            Ok(())
-        );
-        assert_eq!(
-            issuer.check_issue_credit(account(), r.epoch, r.operation_id, 9),
-            Err(E::Clock)
-        );
-        assert_eq!(
-            issuer.check_issue_credit(account(), r.epoch + 1, r.operation_id, 11),
-            Err(E::Throttled)
-        );
-        assert_eq!(
-            issuer.check_issue_credit(account(), r.epoch, [2; 32], 11),
-            Err(E::Throttled)
-        );
-        assert_eq!(
-            issuer.check_issue_credit(other, r.epoch, r.operation_id, 99),
-            Err(E::Throttled)
-        );
-        assert_eq!(
-            issuer.check_issue_credit(other, r.epoch, r.operation_id, 100),
-            Ok(())
+            issuer.prepare_issue(caller, &request, policy(), authority(), 10),
+            Ok(ticket)
         );
     }
-    assert_eq!(issuer.available_credit(), 0);
-    assert_eq!(issuer.observed_at_ns(), 10);
-    assert_eq!(issuer.usage(), usage);
-    assert_eq!(lookup(&issuer, ticket), IssuerStatus::Pending(ticket));
+    assert_eq!(issuer.usage().operations, 32);
     assert_eq!(
-        issuer.prepare_issue(account(), &r, policy(), authority(), 11),
-        Ok(ticket)
-    );
-
-    let mut changed = r;
-    changed.browser_public_key = [7; 32];
-    assert_eq!(
-        issuer.prepare_issue(account(), &changed, policy(), authority(), 11),
-        Err(E::Conflict)
-    );
-    assert_eq!(issuer.available_credit(), 0);
-    issuer.close();
-    assert_eq!(
-        issuer.check_issue_credit(account(), changed.epoch, changed.operation_id, 11),
-        Err(E::Closed)
+        issuer.prepare_issue(
+            Principal::self_authenticating([33]),
+            &request(),
+            policy(),
+            authority(),
+            10
+        ),
+        Err(E::Capacity)
     );
 }
 
 #[test]
-fn issue_credit_check_leaves_the_last_credit_for_preparation() {
-    let mut cfg = config();
-    cfg.issuance_burst = 1;
-    let mut issuer = fresh_issuer(cfg, 0).unwrap();
-    let r = request();
-    let other = Principal::from_slice(&[3]);
-
-    for caller in [account(), other] {
-        assert_eq!(
-            issuer.check_issue_credit(caller, r.epoch, r.operation_id, 10),
-            Ok(())
-        );
-    }
-    prepare(&mut issuer);
-    assert_eq!(
-        issuer.prepare_issue(other, &r, policy(), authority(), 10),
-        Err(E::Throttled)
-    );
-    assert_eq!(issuer.reconcile(other, r.epoch, r.operation_id), Ok(None));
-    assert_eq!(issuer.usage().operations, 1);
-    assert_eq!(issuer.available_credit(), 0);
-}
-
-#[test]
-fn invalid_requests_clocks_throttling_and_epoch_fences_never_create_authority() {
-    let mut cfg = config();
-    cfg.issuance_burst = 1;
-    let mut issuer = fresh_issuer(cfg, 0).unwrap();
+fn invalid_requests_clocks_and_epoch_fences_never_create_authority() {
+    let mut issuer = fresh_issuer(config(), 0).unwrap();
     assert_eq!(
         issuer.prepare_issue(Principal::anonymous(), &request(), policy(), authority(), 5),
         Err(E::Invalid)
     );
     assert_eq!(issuer.observed_at_ns(), 5);
-    assert_eq!(issuer.available_credit(), 1);
     assert_eq!(
         issuer.prepare_issue(account(), &request(), policy(), authority(), 4),
         Err(E::Clock)
@@ -679,11 +609,6 @@ fn invalid_requests_clocks_throttling_and_epoch_fences_never_create_authority() 
     let t = prepare(&mut issuer);
     let mut r = request();
     r.operation_id = [2; 32];
-    assert_eq!(
-        issuer.prepare_issue(account(), &r, policy(), authority(), 11),
-        Err(E::Throttled)
-    );
-    assert_eq!(issuer.available_credit(), 0);
     issuer.restart(12).unwrap();
     assert_eq!(
         issuer.prepare_issue(account(), &r, policy(), authority(), 12),
@@ -700,7 +625,6 @@ fn invalid_requests_clocks_throttling_and_epoch_fences_never_create_authority() 
     issuer
         .prepare_issue(account(), &r, policy(), authority(), 100)
         .unwrap();
-    assert_eq!(issuer.available_credit(), 0);
     issuer.close();
     assert_eq!(issuer.restart(101), Err(E::Closed));
     assert_eq!(
@@ -715,7 +639,7 @@ fn invalid_requests_clocks_throttling_and_epoch_fences_never_create_authority() 
 
 #[test]
 fn bad_configuration_and_overflow_refuse_without_partial_records() {
-    for field in 0..7 {
+    for field in 0..5 {
         let mut cfg = config();
         match field {
             0 => cfg.max_logins = 0,
@@ -723,8 +647,6 @@ fn bad_configuration_and_overflow_refuse_without_partial_records() {
             2 => cfg.max_operations_per_account = cfg.max_operations + 1,
             3 => cfg.max_devices_per_account = 9,
             4 => cfg.max_result_bytes = 0,
-            5 => cfg.issuance_burst = 0,
-            6 => cfg.issuance_refill_interval_ns = 0,
             _ => unreachable!(),
         }
         assert!(matches!(
@@ -767,7 +689,6 @@ fn malformed_requests_and_unavailable_authority_refuse_before_charging() {
             issuer.prepare_issue(account(), &r, p, authority(), 10),
             Err(E::Invalid)
         );
-        assert_eq!(issuer.available_credit(), 20);
         assert_eq!(issuer.usage().operations, 0);
     }
     for field in 0..3 {
@@ -782,7 +703,6 @@ fn malformed_requests_and_unavailable_authority_refuse_before_charging() {
             issuer.prepare_issue(account(), &request(), policy(), a, 10),
             Err(E::Denied)
         );
-        assert_eq!(issuer.available_credit(), 20);
         assert_eq!(issuer.usage().logins, 0);
     }
 }

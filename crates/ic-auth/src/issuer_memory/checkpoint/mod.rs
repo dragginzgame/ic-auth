@@ -1,19 +1,22 @@
 //! Stable issuer checkpoint format and upgrade lifecycle.
 
+mod previous;
+
 #[cfg(test)]
 mod tests;
 
 use super::{
     Account, Approval, BTreeMap, BTreeSet, Completion, Expiry, IssuerAuthority, IssuerConfig,
-    IssuerPolicy, IssuerSigning, IssuerTicket, IssuerUsage, MemoryIssuer, Phase, Principal,
-    WorkBucket, expiry,
+    IssuerPolicy, IssuerSigning, IssuerTicket, IssuerUsage, MemoryIssuer, Phase, Principal, expiry,
 };
 use crate::stable_upgrade::{Checkpoint, UpgradeError, decode_exact, hash_part};
 use ic_storage::{DefaultMemoryImpl, Memory, RuntimeMemory};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
-const CHECKPOINT_DOMAIN: &[u8] = b"ic-auth.issuer.checkpoint.postcard.claims.v1";
+const PREVIOUS_DOMAIN: &[u8] = b"ic-auth.issuer.checkpoint.postcard.claims.v1";
+
+const CHECKPOINT_DOMAIN: &[u8] = b"ic-auth.issuer.checkpoint.postcard.claims.uncapped.v1";
 
 ///
 /// PolicyLimits
@@ -62,7 +65,6 @@ struct Fields {
     operation_expiry: BTreeSet<Expiry>,
     idle_logins: BTreeSet<Expiry>,
     usage: IssuerUsage,
-    budget: WorkBucket,
     observed: u64,
     epoch: u64,
     boot: u64,
@@ -127,8 +129,17 @@ impl<M: Memory> StableIssuer<M> {
         canister_version: u64,
     ) -> Result<Self, UpgradeError> {
         let mut checkpoint = Checkpoint::load(memory)?;
-        let (Saved(mut inner), commitment): (Saved, [u8; 32]) =
-            decode_exact(checkpoint.payload(CHECKPOINT_DOMAIN, canister_version)?)?;
+        let (mut inner, commitment) = match checkpoint.payload(CHECKPOINT_DOMAIN, canister_version)
+        {
+            Ok(bytes) => {
+                let (Saved(inner), digest) = decode_exact(bytes)?;
+                (inner, digest)
+            }
+            Err(UpgradeError::InvalidCheckpoint) => {
+                previous::decode(checkpoint.payload(PREVIOUS_DOMAIN, canister_version)?)?
+            }
+            Err(error) => return Err(error),
+        };
         if inner.config != config {
             return Err(UpgradeError::Configuration);
         }
@@ -229,11 +240,6 @@ impl MemoryIssuer {
             || self.usage.operations > cfg.max_operations
             || self.usage.logins > cfg.max_logins
             || self.usage.result_bytes > cfg.max_result_bytes
-            || !self.budget.matches(
-                cfg.issuance_burst,
-                cfg.issuance_refill_interval_ns,
-                self.observed,
-            )
         {
             return Err(bad);
         }

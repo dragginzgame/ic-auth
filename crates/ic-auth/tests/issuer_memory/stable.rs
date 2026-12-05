@@ -55,7 +55,6 @@ fn stable_upgrade_preserves_uncertain_effect_and_fences_old_callback() {
     let ticket = prepare(owner.state());
     approve(owner.state(), ticket);
     owner.state().dispatch(ticket, authority(), 13).unwrap();
-    let credit = owner.state().available_credit();
     assert_eq!(owner.seal(u64::MAX), Err(UpgradeError::Lifecycle));
     owner.seal(40).unwrap();
     drop(owner);
@@ -73,7 +72,6 @@ fn stable_upgrade_preserves_uncertain_effect_and_fences_old_callback() {
     ));
     let mut owner = StableIssuer::reopen(lease(), config(), 14, 41).unwrap();
     assert!(matches!(lookup(owner.state(), ticket), IssuerStatus::Unknown(t) if t == ticket));
-    assert_eq!(owner.state().available_credit(), credit);
     assert!(
         owner
             .state()
@@ -158,13 +156,11 @@ fn registering_an_existing_login_preserves_each_signed_operation_across_upgrade(
         ext: Some(vec![0; 4097]),
         ..policy()
     };
-    let credit = issuer.available_credit();
     let usage = issuer.usage();
     assert_eq!(
         issuer.prepare_issue(account(), &request(), oversized, authority(), 20),
         Err(IssuerError::Invalid)
     );
-    assert_eq!(issuer.available_credit(), credit);
     assert_eq!(issuer.usage(), usage);
 
     let registered = IssuerPolicy {

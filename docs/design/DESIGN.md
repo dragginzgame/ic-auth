@@ -224,7 +224,7 @@ host-governed lease from published `ic-storage` for its upgrade checkpoint.
 
 Reopen validates the checkpoint schema, protected configuration, record counts and index relationships before admitting the reconstructed state.
 
-Receiver proof verification uses one persistent weighted bucket across mechanisms, callers and endpoints. Unknown logout has a separate operation bucket. Both begin empty in the reference. Issuer fresh-intent credit begins at the configured burst and is charged once when a new intent is retained. Reopen/restart does not refill any bucket. No partial weighted charge occurs when credit is insufficient.
+Receiver proof verification uses one persistent weighted bucket across mechanisms, callers and endpoints. Unknown logout has a separate operation bucket. Both begin empty in the reference. Issuance and renewal have no time-based rate cap. Retained operation, login and result-byte limits still apply. Reopen/restart does not refill any bucket. No partial weighted charge occurs when credit is insufficient.
 
 Physical expired rows count until explicit pruning. Replay quota belongs to the issuer-qualified account, not the changing browser key. Preserve deterministic tie ordering and bounded removal. Qualify current public maintenance bounds: memory session/replay batches up to 128, persistent issuer pruning up to 32, and inspection up to 32 sessions over 128 visited caller rows plus one lookahead. Select future backend-specific ceilings from its measured requirements; historical equivalence is not required.
 
@@ -398,8 +398,7 @@ One call selects at most 32 records: operations first, then already-idle expired
 logins with the remaining budget. Newly idle logins wait for the next call. Ties
 preserve reference order: time, principal length/bytes, epoch and identity. No
 account/history scan or full-state clone is used, and empty accounts are reclaimed.
-Expired rows remain charged until explicit pruning. Maintenance observes trusted
-time but neither charges nor refills fresh-intent credit.
+Expired rows remain charged until explicit pruning. Maintenance observes trusted time.
 
 Forgetting a current-epoch operation/login advances the operation epoch in the
 same publication. A separate boot fence changes only on restart, so pruning does

@@ -67,7 +67,6 @@ fn prune_captures_later_deadline_and_keeps_exact_results_until_explicit_removal(
         assert_eq!(issuer.usage().result_bytes, 0);
         assert_eq!(issuer.usage().operations, 0);
         assert_eq!(issuer.usage().logins, 1);
-        assert_eq!(issuer.available_credit(), 19);
         assert!(
             issuer
                 .reconcile(account(), 1, request().operation_id)
@@ -82,11 +81,6 @@ fn prune_captures_later_deadline_and_keeps_exact_results_until_explicit_removal(
         assert_eq!(issuer.prune(99, 32), Ok(pruned(0, 0)));
         assert_eq!(issuer.prune(100, 32), Ok(pruned(0, 1)));
         assert_eq!(issuer.usage().logins, 0);
-        assert_eq!(
-            issuer.available_credit(),
-            19,
-            "maintenance cannot refill credit"
-        );
         assert_eq!(issuer.prune(99, 32), Err(E::Clock));
     }
 }
@@ -156,7 +150,6 @@ fn retained_renewal_watermarks_survive_real_result_pruning() {
         );
         assert_eq!(issuer.usage().operations, 0);
         assert_eq!(issuer.usage().logins, 1);
-        assert_eq!(issuer.available_credit(), 18);
         let next = issuer
             .prepare_renewal(browser(), &renewal(2), authority(), 51)
             .unwrap();
@@ -257,7 +250,6 @@ fn maintenance_is_capped_at_32_and_prioritizes_operations_over_idle_logins() {
     let mut cfg = config();
     cfg.max_logins = 64;
     cfg.max_operations = 64;
-    cfg.issuance_burst = 100;
     let mut issuer = super::fresh_issuer(cfg, 0).unwrap();
     for n in 1..=40 {
         issuer
@@ -278,7 +270,6 @@ fn maintenance_is_capped_at_32_and_prioritizes_operations_over_idle_logins() {
     issuer
         .prepare_issue(live_account, &request(), policy(), current, 995)
         .unwrap();
-    let credit = issuer.available_credit();
     let usage = issuer.usage();
     assert_eq!(issuer.prune(1000, 0), Ok(pruned(0, 0)));
     assert_eq!(issuer.usage(), usage);
@@ -301,7 +292,6 @@ fn maintenance_is_capped_at_32_and_prioritizes_operations_over_idle_logins() {
     assert_eq!(issuer.prune(1000, 32), Ok(pruned(0, 0)));
     assert_eq!(issuer.usage().operations, 1);
     assert_eq!(issuer.usage().logins, 1);
-    assert_eq!(issuer.available_credit(), credit);
     assert!(
         issuer
             .reconcile(live_account, 1, request().operation_id)
@@ -374,7 +364,6 @@ fn invalid_or_overflowing_retention_refuses_before_publishing_records() {
         issuer.prepare_issue(account(), &request(), invalid, authority(), 10),
         Err(E::Invalid)
     );
-    assert_eq!(issuer.available_credit(), 20);
     let overflow = IssuerPolicy {
         reconciliation_retention_ns: u64::MAX,
         ..policy()
@@ -383,7 +372,6 @@ fn invalid_or_overflowing_retention_refuses_before_publishing_records() {
         issuer.prepare_issue(account(), &request(), overflow, authority(), 10),
         Err(E::Invalid)
     );
-    assert_eq!(issuer.available_credit(), 20);
     assert_eq!(issuer.usage().operations, 0);
     assert_eq!(issuer.usage().logins, 0);
     assert_eq!(issuer.prune(100, 32), Ok(pruned(0, 0)));
